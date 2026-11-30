@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KRpt.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+de63492b49eb87f8a3a9dc78f8d955e1b4fbb848")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4afff9576c5634c0c5b8feb31a58d24d05324e70")]
 [assembly: System.Reflection.AssemblyProductAttribute("KRpt.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KRpt.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
