@@ -94,91 +94,161 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
 
       {/* ۲. کارت‌های شاخص کلیدی بالا (Top Key Metrics) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* کل موجودیت‌ها */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">کل اقلام ثبت‌شده</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
-              <Database className="w-4 h-4" />
+        {/* کل موارد ثبت‌شده */}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">کل موارد ثبت‌شده</span>
+              <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                <Database className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-black text-slate-900 font-mono">
+                {stats ? stats.summary.totalEntities.toLocaleString('fa-IR') : '—'}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">موجودیت فعال</span>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900 font-mono">
-              {stats ? (stats.summary.totalEntities).toLocaleString('fa-IR') : '—'}
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium">موجودیت فعال</span>
-          </div>
-          <div className="text-[10px] text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
-            <span>گزارش‌ها: {stats?.reports.total ?? 0}</span>
-            <span className="text-slate-300">•</span>
-            <span>دسترسی‌ها: {stats?.permissions.total ?? 0}</span>
+          <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+            <div className="flex items-center justify-between text-slate-600">
+              <span>گزارش‌ها</span>
+              <span className="font-mono font-bold text-blue-700">{(stats?.reports.total ?? 0).toLocaleString('fa-IR')}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>دسترسی‌ها</span>
+              <span className="font-mono font-bold text-emerald-700">{(stats?.permissions.total ?? 0).toLocaleString('fa-IR')}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>کانفیگ‌ها</span>
+              <span className="font-mono font-bold text-violet-700">{(stats?.configs.total ?? 0).toLocaleString('fa-IR')}</span>
+            </div>
           </div>
         </div>
 
-        {/* نرخ تایید و بررسی کلی */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">نرخ تایید نهایی</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-              <ShieldCheck className="w-4 h-4" />
+        {/* نرخ تایید نهایی */}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">نرخ تایید نهایی</span>
+              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                <ShieldCheck className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-black text-emerald-600 font-mono">
+                {stats ? `${stats.summary.verificationRate}٪` : '—'}
+              </span>
+              <span className="text-[11px] text-emerald-700 font-bold">
+                ({stats ? stats.summary.totalVerified.toLocaleString('fa-IR') : 0} تایید شده)
+              </span>
+            </div>
+            {/* نوار پیشرفت */}
+            <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+              <div
+                className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
+                style={{ width: `${stats?.summary.verificationRate ?? 0}%` }}
+              />
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-emerald-600 font-mono">
-              {stats ? `${stats.summary.verificationRate}٪` : '—'}
-            </span>
-            <span className="text-[11px] text-emerald-700 font-bold">
-              ({stats ? (stats.summary.totalVerified).toLocaleString('fa-IR') : 0} تایید شده)
-            </span>
-          </div>
-          {/* نوار پیشرفت */}
-          <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-            <div
-              className="bg-emerald-500 h-1.5 rounded-full transition-all duration-500"
-              style={{ width: `${stats?.summary.verificationRate ?? 0}%` }}
-            />
+          <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+            <div className="flex items-center justify-between text-slate-600">
+              <span>گزارش‌ها</span>
+              <span className="font-mono font-bold text-blue-700">
+                {stats && stats.reports.total > 0
+                  ? `${Math.round((stats.reports.verified / stats.reports.total) * 1000) / 10}٪`
+                  : '0٪'}{' '}
+                <span className="text-[10px] text-slate-400 font-normal">({stats?.reports.verified ?? 0})</span>
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>دسترسی‌ها</span>
+              <span className="font-mono font-bold text-emerald-700">
+                {stats && stats.permissions.total > 0
+                  ? `${Math.round((stats.permissions.verified / stats.permissions.total) * 1000) / 10}٪`
+                  : '0٪'}{' '}
+                <span className="text-[10px] text-slate-400 font-normal">({stats?.permissions.verified ?? 0})</span>
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>کانفیگ‌ها</span>
+              <span className="font-mono font-bold text-violet-700">
+                {stats && stats.configs.total > 0
+                  ? `${Math.round((stats.configs.verified / stats.configs.total) * 1000) / 10}٪`
+                  : '0٪'}{' '}
+                <span className="text-[10px] text-slate-400 font-normal">({stats?.configs.verified ?? 0})</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* نیازمند اقدام و بررسی */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">در انتظار بررسی و اقدام</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
-              <Clock className="w-4 h-4" />
+        {/* در انتظار بررسی و اقدام */}
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">در انتظار بررسی و اقدام</span>
+              <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                <Clock className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-black text-amber-600 font-mono">
+                {stats ? (stats.summary.totalPending + stats.summary.totalUnderReview).toLocaleString('fa-IR') : '—'}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">مورد بازبینی</span>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-amber-600 font-mono">
-              {stats ? (stats.summary.totalPending + stats.summary.totalUnderReview).toLocaleString('fa-IR') : '—'}
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium">مورد بازبینی</span>
-          </div>
-          <div className="text-[10px] text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
-            <span>در انتظار: {stats?.summary.totalPending ?? 0}</span>
-            <span className="text-slate-300">•</span>
-            <span>قابل بررسی: {stats?.summary.totalUnderReview ?? 0}</span>
+          <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+            <div className="flex items-center justify-between text-slate-600">
+              <span>گزارش‌ها</span>
+              <span className="font-mono font-bold text-blue-700">
+                {((stats?.reports.pending ?? 0) + (stats?.reports.underReview ?? 0)).toLocaleString('fa-IR')}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>دسترسی‌ها</span>
+              <span className="font-mono font-bold text-emerald-700">
+                {((stats?.permissions.pending ?? 0) + (stats?.permissions.underReview ?? 0)).toLocaleString('fa-IR')}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>کانفیگ‌ها</span>
+              <span className="font-mono font-bold text-violet-700">
+                {((stats?.configs.pending ?? 0) + (stats?.configs.underReview ?? 0)).toLocaleString('fa-IR')}
+              </span>
+            </div>
           </div>
         </div>
 
         {/* نشست‌های قفل و ویرایش هم‌زمان */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500">نشست‌های فعال ویرایش</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
-              <Lock className="w-4 h-4" />
+        <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs space-y-2.5 flex flex-col justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">نشست‌های فعال ویرایش</span>
+              <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
+                <Lock className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-black text-rose-600 font-mono">
+                {stats ? stats.summary.totalLocked.toLocaleString('fa-IR') : '۰'}
+              </span>
+              <span className="text-[11px] text-slate-400 font-medium">قفل همروندی</span>
             </div>
           </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-rose-600 font-mono">
-              {stats ? stats.summary.totalLocked.toLocaleString('fa-IR') : '۰'}
-            </span>
-            <span className="text-[11px] text-slate-400 font-medium">قفل همروندی</span>
-          </div>
-          <div className="text-[10px] text-slate-500 flex items-center gap-1.5 pt-1 border-t border-slate-100">
-            <span>گزارش‌ها: {stats?.reports.locked ?? 0}</span>
-            <span className="text-slate-300">•</span>
-            <span>دسترسی‌ها: {stats?.permissions.locked ?? 0}</span>
+          <div className="pt-2 border-t border-slate-100 space-y-1 text-[11px]">
+            <div className="flex items-center justify-between text-slate-600">
+              <span>گزارش‌ها</span>
+              <span className="font-mono font-bold text-blue-700">{(stats?.reports.locked ?? 0).toLocaleString('fa-IR')}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>دسترسی‌ها</span>
+              <span className="font-mono font-bold text-emerald-700">{(stats?.permissions.locked ?? 0).toLocaleString('fa-IR')}</span>
+            </div>
+            <div className="flex items-center justify-between text-slate-600">
+              <span>کانفیگ‌ها</span>
+              <span className="font-mono font-bold text-violet-700">{(stats?.configs.locked ?? 0).toLocaleString('fa-IR')}</span>
+            </div>
           </div>
         </div>
       </div>
