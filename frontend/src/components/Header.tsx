@@ -32,8 +32,8 @@ export const Header: React.FC<HeaderProps> = ({
   setConfigTab,
 }) => {
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('admin123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
   // بستن پنجره لاگین با دکمه Esc

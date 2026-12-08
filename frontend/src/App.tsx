@@ -15,6 +15,7 @@ import { ConfigSearchView } from './components/ConfigSearchView';
 import { ConfigExcelModal } from './components/ConfigExcelModal';
 import { ConfigDuplicateModal } from './components/ConfigDuplicateModal';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { LoginPage } from './components/LoginPage';
 import { ToastProvider, useToast } from './components/Toast';
 import type {
   ConfigDetail,
@@ -41,6 +42,7 @@ import * as signalR from '@microsoft/signalr';
 function MainApp() {
   const { showToast } = useToast();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
 
   // بخش فعال سامانه: داشبورد وضعیت (dashboard) | گزارش‌ها (reports) | دسترسی‌ها (permissions) | کانفیگ‌ها (configs)
   const [activeDomain, setActiveDomain] = useState<SystemDomain>('dashboard');
@@ -91,6 +93,9 @@ function MainApp() {
       })
       .catch(() => {
         setCurrentUser(null);
+      })
+      .finally(() => {
+        setAuthChecking(false);
       });
   }, []);
 
@@ -125,8 +130,10 @@ function MainApp() {
   };
 
   useEffect(() => {
-    loadTree();
-  }, []);
+    if (currentUser) {
+      loadTree();
+    }
+  }, [currentUser]);
 
   // بارگذاری شناسنامه گزارش انتخاب‌شده
   const loadReport = async (id: number) => {
@@ -180,10 +187,10 @@ function MainApp() {
   };
 
   useEffect(() => {
-    if (activeDomain === 'permissions') {
+    if (currentUser && activeDomain === 'permissions') {
       loadPermissionTree();
     }
-  }, [activeDomain]);
+  }, [activeDomain, currentUser]);
 
   // بارگذاری شناسنامه دسترسی انتخاب‌شده
   const loadPermission = async (id: number) => {
@@ -223,10 +230,10 @@ function MainApp() {
   };
 
   useEffect(() => {
-    if (activeDomain === 'configs') {
+    if (currentUser && activeDomain === 'configs') {
       loadConfigTree();
     }
-  }, [activeDomain]);
+  }, [activeDomain, currentUser]);
 
   const loadConfigDetail = async (id: number) => {
     setConfigLoading(true);
@@ -262,8 +269,9 @@ function MainApp() {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [isFieldBankOpen, isAdminSettingsOpen, isGlobalSearchOpen]);
 
-  // اتصال به SignalR برای همگام‌سازی لحظه‌ای گزارش‌ها و دسترسی‌ها
+  // اتصال به SignalR برای همگام‌سازی لحظه‌ای گزارش‌ها، دسترسی‌ها و کانفیگ‌ها (صرفاً پس از ورود)
   useEffect(() => {
+    if (!currentUser) return;
     const connection = new signalR.HubConnectionBuilder()
       .withUrl('/hubs/lock')
       .withAutomaticReconnect()
@@ -345,7 +353,7 @@ function MainApp() {
     return () => {
       connection.stop();
     };
-  }, [selectedReportId, selectedPermissionId, selectedConfigId]);
+  }, [currentUser, selectedReportId, selectedPermissionId, selectedConfigId]);
 
   const handleSelectReport = (id: number) => {
     setSelectedReportId(id);
@@ -385,6 +393,31 @@ function MainApp() {
     }
     return 'ماژول سیستم';
   };
+
+  // نمایش صفحه انتظار کوتاه هنگام بررسی نشست فعال
+  if (authChecking) {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center bg-slate-50 gap-3 text-slate-500">
+        <div className="w-10 h-10 rounded-2xl bg-blue-600/10 border border-blue-200 flex items-center justify-center animate-pulse">
+          <div className="w-4 h-4 rounded-full bg-blue-600" />
+        </div>
+        <span className="text-xs font-bold">در حال بررسی نشست کاربری...</span>
+      </div>
+    );
+  }
+
+  // در صورت عدم احراز هویت، صرفاً صفحه ورود نمایش داده می‌شود
+  if (!currentUser) {
+    return (
+      <LoginPage
+        onLoginSuccess={(user) => {
+          setCurrentUser(user);
+          setActiveDomain('dashboard');
+          showToast(`خوش آمدید، ${user.fullName}`, 'success');
+        }}
+      />
+    );
+  }
 
   return (
     <div className="h-screen flex flex-col bg-slate-50 text-slate-800 overflow-hidden">
