@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KRpt.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fe6be8b20aa0f645c814b0286d1cda3d5a21329c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+85bc3d7bfae865bf4fdf4a4d79d163351df8ca21")]
 [assembly: System.Reflection.AssemblyProductAttribute("KRpt.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KRpt.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

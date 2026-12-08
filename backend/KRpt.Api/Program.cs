@@ -38,7 +38,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidAudience = builder.Configuration["Jwt:Audience"] ?? "KRptClient",
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
         };
-        // خواندن توکن از query string برای ارتباطات SignalR
+        // خواندن توکن از کوکی HttpOnly یا query string برای SignalR
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -49,6 +49,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 {
                     context.Token = accessToken;
                 }
+                else if (string.IsNullOrEmpty(context.Token) &&
+                         context.Request.Cookies.TryGetValue("krpt_auth", out var cookieToken) &&
+                         !string.IsNullOrEmpty(cookieToken))
+                {
+                    context.Token = cookieToken;
+                }
                 return Task.CompletedTask;
             }
         };
@@ -56,12 +62,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// ۵. سیاست CORS برای ارتباط روان فرانت‌اند
+// ۵. سیاست CORS محدودشده به دامنه‌های مجاز در appsettings.json
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:3000", "http://127.0.0.1:3000" };
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy("AllowedClients", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials();
@@ -125,7 +134,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseCors("AllowAll");
+app.UseCors("AllowedClients");
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>

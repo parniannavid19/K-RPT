@@ -56,9 +56,12 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const handleLogout = () => {
-    authApi.logout();
-    onUserChange(null);
+  const handleLogout = async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      onUserChange(null);
+    }
   };
 
   return (

@@ -29,56 +29,27 @@ import type {
 
 const api = axios.create({
   baseURL: '/api',
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('krpt_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// بازنشانی و احراز هویت خودکار در صورت انقضای توکن یا خطای ۴۰۱
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      try {
-        const res = await axios.post('/api/auth/login', { username: 'admin', password: 'admin123' });
-        if (res.data?.token) {
-          localStorage.setItem('krpt_token', res.data.token);
-          localStorage.setItem('krpt_user', JSON.stringify(res.data));
-          originalRequest.headers.Authorization = `Bearer ${res.data.token}`;
-          return api(originalRequest);
-        }
-      } catch (loginErr) {
-        console.error('خطا در احراز هویت خودکار:', loginErr);
-      }
-    }
-    return Promise.reject(error);
-  }
-);
-
 export const authApi = {
-  login: async (username: string, password: string): Promise<{ token: string; user: User }> => {
+  login: async (username: string, password: string): Promise<{ user: User }> => {
     const res = await api.post('/auth/login', { username, password });
-    localStorage.setItem('krpt_token', res.data.token);
-    localStorage.setItem('krpt_user', JSON.stringify(res.data));
-    return { token: res.data.token, user: res.data };
+    return { user: res.data };
   },
-  logout: () => {
-    localStorage.removeItem('krpt_token');
-    localStorage.removeItem('krpt_user');
+  logout: async (): Promise<void> => {
+    await api.post('/auth/logout');
   },
-  getCurrentUser: (): User | null => {
-    const u = localStorage.getItem('krpt_user');
-    return u ? JSON.parse(u) : null;
+  me: async (): Promise<User | null> => {
+    try {
+      const res = await api.get<User>('/auth/me');
+      return res.data;
+    } catch {
+      return null;
+    }
   },
 };
 

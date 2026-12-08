@@ -59,15 +59,37 @@ public class AuthController : ControllerBase
 
         var token = _jwtService.GenerateToken(user);
 
+        Response.Cookies.Append("krpt_auth", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            Expires = DateTimeOffset.UtcNow.AddHours(12)
+        });
+
         return Ok(new LoginResponseDto
         {
-            Token = token,
+            Token = string.Empty,
             UserId = user.UserId,
             Username = user.Username,
             FullName = user.FullName,
             RoleId = user.RoleId,
             RoleName = user.Role?.TitleFa ?? "کارشناس"
         });
+    }
+
+    [HttpPost("logout")]
+    public IActionResult Logout()
+    {
+        Response.Cookies.Delete("krpt_auth", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Lax,
+            Path = "/"
+        });
+        return Ok(new { success = true });
     }
 
     [Authorize]

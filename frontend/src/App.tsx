@@ -78,22 +78,18 @@ function MainApp() {
   const [isConfigExcelOpen, setIsConfigExcelOpen] = useState(false);
   const [isConfigDuplicateOpen, setIsConfigDuplicateOpen] = useState(false);
 
-  // بارگذاری کاربر از حافظه مرورگر و تضمین اعتبار نشست
+  // بررسی نشست فعال از طریق کوکی HttpOnly و پاکسازی مقادیر قدیمی از localStorage
   useEffect(() => {
-    const user = authApi.getCurrentUser();
-    const token = localStorage.getItem('krpt_token');
-    if (user && token) {
-      setCurrentUser(user);
-    } else {
-      authApi
-        .login('admin', 'admin123')
-        .then((res) => {
-          setCurrentUser(res.user);
-        })
-        .catch((err) => {
-          console.error('ورود خودکار ناموفق:', err);
-        });
-    }
+    localStorage.removeItem('krpt_token');
+    localStorage.removeItem('krpt_user');
+    authApi
+      .me()
+      .then((user) => {
+        setCurrentUser(user);
+      })
+      .catch(() => {
+        setCurrentUser(null);
+      });
   }, []);
 
   // ۱. بارگذاری درخت گزارش‌ها
