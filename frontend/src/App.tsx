@@ -9,8 +9,16 @@ import { AdminSettingsModal } from './components/AdminSettingsModal';
 import { PermissionTreeView } from './components/PermissionTreeView';
 import { PermissionDetailView } from './components/PermissionDetailView';
 import { StatusDashboard } from './components/StatusDashboard';
+import { ConfigTreeView } from './components/ConfigTreeView';
+import { ConfigDetailView } from './components/ConfigDetailView';
+import { ConfigSearchView } from './components/ConfigSearchView';
+import { ConfigExcelModal } from './components/ConfigExcelModal';
+import { ConfigDuplicateModal } from './components/ConfigDuplicateModal';
 import { ToastProvider, useToast } from './components/Toast';
 import type {
+  ConfigDetail,
+  ConfigSummary,
+  ConfigTreeNode,
   PermissionItem,
   PermissionTreeNode,
   ReportDetail,
@@ -20,6 +28,8 @@ import type {
 } from './types';
 import {
   authApi,
+  configTreeApi,
+  configsApi,
   permissionTreeApi,
   permissionsApi,
   reportsApi,
@@ -53,6 +63,20 @@ function MainApp() {
   const [selectedPermissionId, setSelectedPermissionId] = useState<number | null>(null);
   const [permissionDetail, setPermissionDetail] = useState<PermissionItem | null>(null);
   const [permissionLoading, setPermissionLoading] = useState(false);
+
+  // استیت‌های دامنه کانفیگ‌ها
+  const [configTab, setConfigTab] = useState<'detail' | 'search'>('detail');
+  const [configTreeNodes, setConfigTreeNodes] = useState<ConfigTreeNode[]>([]);
+  const [unassignedConfigs, setUnassignedConfigs] = useState<ConfigSummary[]>([]);
+  const [allConfigsList, setAllConfigsList] = useState<ConfigSummary[]>([]);
+  const [configTreeLoading, setConfigTreeLoading] = useState(false);
+  const [selectedConfigId, setSelectedConfigId] = useState<number | null>(null);
+  const [configDetail, setConfigDetail] = useState<ConfigDetail | null>(null);
+  const [configLoading, setConfigLoading] = useState(false);
+  const [isCreatingNewConfig, setIsCreatingNewConfig] = useState(false);
+  const [defaultConfigModuleId, setDefaultConfigModuleId] = useState<number | undefined>(undefined);
+  const [isConfigExcelOpen, setIsConfigExcelOpen] = useState(false);
+  const [isConfigDuplicateOpen, setIsConfigDuplicateOpen] = useState(false);
 
   // بارگذاری کاربر از حافظه مرورگر و تضمین اعتبار نشست
   useEffect(() => {
@@ -182,6 +206,48 @@ function MainApp() {
     }
   }, [selectedPermissionId]);
 
+  // ۳. بارگذاری درخت و لیست کانفیگ‌ها
+  const loadConfigTree = async () => {
+    setConfigTreeLoading(true);
+    try {
+      const [treeRes, allRes] = await Promise.all([
+        configTreeApi.getTree(),
+        configsApi.search(),
+      ]);
+      setConfigTreeNodes(treeRes.nodes);
+      setUnassignedConfigs(treeRes.unassignedConfigs);
+      setAllConfigsList(allRes);
+    } catch (err) {
+      console.error('خطا در بارگذاری درخت کانفیگ‌ها:', err);
+    } finally {
+      setConfigTreeLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeDomain === 'configs') {
+      loadConfigTree();
+    }
+  }, [activeDomain]);
+
+  const loadConfigDetail = async (id: number) => {
+    setConfigLoading(true);
+    try {
+      const data = await configsApi.getById(id);
+      setConfigDetail(data);
+    } catch (err) {
+      console.error('خطا در دریافت شناسنامه کانفیگ:', err);
+    } finally {
+      setConfigLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedConfigId && !isCreatingNewConfig) {
+      loadConfigDetail(selectedConfigId);
+    }
+  }, [selectedConfigId, isCreatingNewConfig]);
+
   // بستن سراسری کلیه پنجره‌های شناور با دکمه Esc
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
@@ -256,13 +322,28 @@ function MainApp() {
             setPermissionDetail(null);
           }
         });
+
+        // رخدادهای قفل و تایید کانفیگ‌ها
+        connection.on('ConfigLockChanged', (data) => {
+          loadConfigTree();
+          if (selectedConfigId === data.configId) {
+            loadConfigDetail(data.configId);
+          }
+        });
+
+        connection.on('ConfigVerified', (data) => {
+          loadConfigTree();
+          if (selectedConfigId === data.configId) {
+            loadConfigDetail(data.configId);
+          }
+        });
       })
       .catch((err) => console.log('SignalR Connection Error:', err));
 
     return () => {
       connection.stop();
     };
-  }, [selectedReportId, selectedPermissionId]);
+  }, [selectedReportId, selectedPermissionId, selectedConfigId]);
 
   const handleSelectReport = (id: number) => {
     setSelectedReportId(id);
@@ -304,10 +385,14 @@ function MainApp() {
           setActiveDomain(domain);
           if (domain === 'permissions') {
             loadPermissionTree();
+          } else if (domain === 'configs') {
+            loadConfigTree();
           }
         }}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        configTab={configTab}
+        setConfigTab={setConfigTab}
       />
 
       {/* بدنه اصلی برنامه بر اساس دامنه انتخاب‌شده */}
@@ -354,6 +439,75 @@ function MainApp() {
                   initialReportAId={compareReportA || selectedReportId}
                   initialReportBId={compareReportB}
                   fieldBankVersion={fieldBankVersion}
+                />
+              )}
+            </main>
+          </>
+        ) : activeDomain === 'configs' ? (
+          <>
+            {/* درخت ماژول‌ها و کانفیگ‌ها */}
+            <ConfigTreeView
+              nodes={configTreeNodes}
+              unassignedConfigs={unassignedConfigs}
+              selectedConfigId={selectedConfigId}
+              onSelectConfig={(id) => {
+                setIsCreatingNewConfig(false);
+                setSelectedConfigId(id);
+                setConfigTab('detail');
+              }}
+              onCreateNewConfig={(modId) => {
+                setDefaultConfigModuleId(modId);
+                setIsCreatingNewConfig(true);
+                setConfigTab('detail');
+              }}
+              onOpenExcelModal={() => setIsConfigExcelOpen(true)}
+              onOpenDuplicateModal={() => setIsConfigDuplicateOpen(true)}
+              isLoading={configTreeLoading}
+              currentUser={currentUser}
+              onTreeChange={loadConfigTree}
+            />
+
+            {/* ناحیه محتوای کانفیگ‌ها بر اساس تب فعال */}
+            <main className="flex-1 flex overflow-hidden bg-slate-100/40">
+              {configTab === 'detail' ? (
+                <ConfigDetailView
+                  config={configDetail}
+                  isCreatingNew={isCreatingNewConfig}
+                  defaultModuleId={defaultConfigModuleId}
+                  treeNodes={configTreeNodes}
+                  allConfigs={allConfigsList}
+                  currentUser={currentUser}
+                  isLoading={configLoading}
+                  onRefresh={() => {
+                    if (selectedConfigId) loadConfigDetail(selectedConfigId);
+                    loadConfigTree();
+                  }}
+                  onCreated={(newId) => {
+                    setIsCreatingNewConfig(false);
+                    setSelectedConfigId(newId);
+                    loadConfigTree();
+                  }}
+                  onCancelCreate={() => setIsCreatingNewConfig(false)}
+                  onDeleted={() => {
+                    setSelectedConfigId(null);
+                    setConfigDetail(null);
+                    loadConfigTree();
+                  }}
+                  onSelectConfig={(id) => {
+                    setIsCreatingNewConfig(false);
+                    setSelectedConfigId(id);
+                  }}
+                />
+              ) : (
+                <ConfigSearchView
+                  treeNodes={configTreeNodes}
+                  currentUser={currentUser}
+                  onSelectConfig={(id) => {
+                    setIsCreatingNewConfig(false);
+                    setSelectedConfigId(id);
+                    setConfigTab('detail');
+                  }}
+                  onDataChanged={loadConfigTree}
                 />
               )}
             </main>
@@ -405,6 +559,28 @@ function MainApp() {
         }}
       />
 
+      {/* مدال ورود/خروج اکسل کانفیگ‌ها */}
+      <ConfigExcelModal
+        isOpen={isConfigExcelOpen}
+        onClose={() => setIsConfigExcelOpen(false)}
+        allConfigs={allConfigsList}
+        onImportSuccess={loadConfigTree}
+      />
+
+      {/* مدال تشخیص کانفیگ‌های تکراری */}
+      <ConfigDuplicateModal
+        isOpen={isConfigDuplicateOpen}
+        onClose={() => setIsConfigDuplicateOpen(false)}
+        allConfigs={allConfigsList}
+        canDelete={Boolean(currentUser && (currentUser.roleId === 2 || currentUser.roleId === 3))}
+        onSelectConfig={(id) => {
+          setIsCreatingNewConfig(false);
+          setSelectedConfigId(id);
+          setConfigTab('detail');
+        }}
+        onDeleted={loadConfigTree}
+      />
+
       {/* مدال تنظیمات سیستم و مدیریت کاربران (فقط ادمین) */}
       <AdminSettingsModal
         isOpen={isAdminSettingsOpen}
@@ -413,9 +589,14 @@ function MainApp() {
         onSystemReset={() => {
           setSelectedReportId(null);
           setReportDetail(null);
+          setSelectedPermissionId(null);
+          setPermissionDetail(null);
+          setSelectedConfigId(null);
+          setConfigDetail(null);
+          setIsCreatingNewConfig(false);
           loadTree();
           loadPermissionTree();
-          showToast('سیستم و پایگاه داده با موفقیت پاکسازی شدند.', 'success');
+          loadConfigTree();
         }}
       />
     </div>

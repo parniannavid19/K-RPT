@@ -274,9 +274,13 @@ export interface DashboardStats {
   };
   configs: {
     total: number;
-    plannedModulesCount: number;
-    status: string;
-    description: string;
+    verified: number;
+    underReview: number;
+    pending: number;
+    locked: number;
+    active: number;
+    inactive: number;
+    totalNodes: number;
   };
   summary: {
     totalEntities: number;
@@ -358,5 +362,133 @@ export interface UpdatePermissionItemDto {
   resourceNumber: string;
   description?: string;
   nodeId?: number;
+}
+
+// ==========================================
+// انواع داده‌های مربوط به دامنه کانفیگ‌ها (Configs Domain)
+// ==========================================
+
+export type ConfigVariableType = 'string' | 'number' | 'boolean' | 'json' | 'list';
+
+export interface ConfigSummary {
+  configId: number;
+  code: string;
+  isActive: boolean;
+  nameFa: string;
+  nameEn?: string;
+  variableType: ConfigVariableType | string;
+  defaultValue?: string;
+  effectLocation?: string;
+  status: ReportStatus;
+  isLocked: boolean;
+  lockedByUserId?: number;
+  lockedByUserName?: string;
+  moduleIds: number[];
+  moduleNames: string[];
+  imagesCount: number;
+  relatedCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConfigTreeNode {
+  nodeId: number;
+  parentNodeId: number | null;
+  title: string;
+  description?: string;
+  sortOrder: number;
+  directConfigsCount: number;
+  totalConfigsCount: number;
+  verifiedCount: number;
+  underReviewCount: number;
+  pendingCount: number;
+  lockedCount: number;
+  children: ConfigTreeNode[];
+  configs: ConfigSummary[];
+}
+
+export interface ConfigTreeResponse {
+  nodes: ConfigTreeNode[];
+  unassignedConfigs: ConfigSummary[];
+}
+
+export interface RelatedConfigBrief {
+  configId: number;
+  code: string;
+  nameFa: string;
+  nameEn?: string;
+}
+
+export interface ConfigDetail {
+  configId: number;
+  code: string;
+  isActive: boolean;
+  nameFa: string;
+  nameEn?: string;
+  descriptionFa?: string;
+  descriptionEn?: string;
+  variableType: ConfigVariableType | string;
+  defaultValue?: string;
+  effectLocation?: string;
+  status: ReportStatus;
+  verifiedByUserId?: number;
+  verifiedByUserName?: string;
+  verifiedAt?: string;
+  isLocked: boolean;
+  lockedByUserId?: number;
+  lockedByUserName?: string;
+  lockedAt?: string;
+  lockSessionId?: string;
+  viewsCount: number;
+  moduleIds: number[];
+  moduleNames: string[];
+  relatedConfigIds: number[];
+  relatedConfigs: RelatedConfigBrief[];
+  images: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateConfigItemDto {
+  code?: string;
+  isActive: boolean;
+  nameFa: string;
+  nameEn?: string;
+  descriptionFa?: string;
+  descriptionEn?: string;
+  variableType: string;
+  defaultValue?: string;
+  effectLocation?: string;
+  moduleIds?: number[];
+  relatedConfigIds?: number[];
+  images?: string[];
+}
+
+export interface UpdateConfigItemDto {
+  code: string;
+  isActive: boolean;
+  nameFa: string;
+  nameEn?: string;
+  descriptionFa?: string;
+  descriptionEn?: string;
+  variableType: string;
+  defaultValue?: string;
+  effectLocation?: string;
+  moduleIds?: number[];
+  relatedConfigIds?: number[];
+  images?: string[];
+}
+
+export interface ImportConfigRowDto {
+  code?: string;
+  nameFa: string;
+  nameEn?: string;
+  descriptionFa?: string;
+  descriptionEn?: string;
+  variableType?: string;
+  defaultValue?: string;
+  effectLocation?: string;
+  isActive?: boolean;
+  moduleName?: string;
 }
 

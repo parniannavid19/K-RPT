@@ -341,50 +341,88 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
           </button>
         </div>
 
-        {/* پنل ۳: کانفیگ‌ها (Configs Domain - فاز آتی) */}
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between space-y-5 hover:border-slate-300 transition-all">
+        {/* پنل ۳: کانفیگ‌ها (Configs Domain) */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 flex flex-col justify-between space-y-5 hover:border-violet-200 transition-all">
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold">
+                <div className="w-9 h-9 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
                   <Sliders className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-sm">وضعیت کانفیگ‌ها</h3>
-                  <span className="text-[11px] text-slate-400">پیکربندی پارامترها و قوانین سیستمی</span>
+                  <span className="text-[11px] text-slate-400">پیکربندی پارامترها و تنظیمات سیستمی</span>
                 </div>
               </div>
-              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200">
-                فاز آتی (به زودی)
+              <span className="text-xs font-black text-violet-700 bg-violet-50 px-2.5 py-1 rounded-xl border border-violet-100 font-mono">
+                {stats?.configs.total ?? 0} کانفیگ
               </span>
             </div>
 
-            {/* کارت‌های برنامه‌ریزی کانفیگ */}
-            <div className="space-y-2">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700">پارامترهای عمومی زیرسیستم‌ها</span>
-                <span className="text-[10px] text-slate-400 font-medium">در صف طراحی</span>
+            {/* ۴ کارت وضعیت کانفیگ‌ها */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-1">
+                <div className="flex items-center justify-between text-emerald-800 text-[11px] font-bold">
+                  <span>تایید شده</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                </div>
+                <div className="text-lg font-black text-emerald-700 font-mono">
+                  {stats?.configs.verified ?? 0}
+                </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700">قوانین اعتبارسنجی محاسبات</span>
-                <span className="text-[10px] text-slate-400 font-medium">برنامه‌ریزی‌شده</span>
+
+              <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1">
+                <div className="flex items-center justify-between text-sky-800 text-[11px] font-bold">
+                  <span>قابل بررسی</span>
+                  <Edit3 className="w-3.5 h-3.5 text-sky-600" />
+                </div>
+                <div className="text-lg font-black text-sky-700 font-mono">
+                  {stats?.configs.underReview ?? 0}
+                </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700">انتقال تنظیمات بین محیط‌ها</span>
-                <span className="text-[10px] text-slate-400 font-medium">فاز ۲</span>
+
+              <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-100 space-y-1">
+                <div className="flex items-center justify-between text-amber-800 text-[11px] font-bold">
+                  <span>در انتظار</span>
+                  <Clock className="w-3.5 h-3.5 text-amber-600" />
+                </div>
+                <div className="text-lg font-black text-amber-700 font-mono">
+                  {stats?.configs.pending ?? 0}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-100 space-y-1">
+                <div className="flex items-center justify-between text-rose-800 text-[11px] font-bold">
+                  <span>قفل / ویرایش</span>
+                  <Lock className="w-3.5 h-3.5 text-rose-600" />
+                </div>
+                <div className="text-lg font-black text-rose-700 font-mono">
+                  {stats?.configs.locked ?? 0}
+                </div>
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
-              این ماژول پس از استقرار نهایی ماتریس دسترسی‌ها و اتصال ماژول‌های گزارش، فعال و در دسترس کاربران قرار خواهد گرفت.
+            {/* توضیحات تکمیلی */}
+            <div className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+              <span>
+                ماژول‌های درختی: <strong className="text-slate-800 font-mono">{stats?.configs.totalNodes ?? 0}</strong>
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="text-emerald-700 font-bold">فعال: {stats?.configs.active ?? 0}</span>
+                <span className="text-slate-300">|</span>
+                <span className="text-slate-500 font-bold">غیرفعال: {stats?.configs.inactive ?? 0}</span>
+              </span>
             </div>
           </div>
 
-          {/* دکمه راهنما/غیرفعال */}
-          <div className="w-full py-2.5 px-4 rounded-xl bg-slate-100 text-slate-400 font-bold text-xs flex items-center justify-center gap-1.5 select-none">
-            <Clock className="w-4 h-4" />
-            <span>به زودی در دسترس خواهد بود</span>
-          </div>
+          {/* دکمه ورود به بخش کانفیگ‌ها */}
+          <button
+            onClick={() => onNavigateDomain('configs')}
+            className="w-full py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98 cursor-pointer"
+          >
+            <span>ورود به مدیریت کانفیگ‌ها</span>
+            <ArrowLeft className="w-4 h-4" />
+          </button>
         </div>
       </div>
 

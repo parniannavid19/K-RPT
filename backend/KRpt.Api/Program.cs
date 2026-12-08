@@ -18,6 +18,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IReportLockService, ReportLockService>();
 builder.Services.AddScoped<IPermissionLockService, PermissionLockService>();
+builder.Services.AddScoped<IConfigLockService, ConfigLockService>();
 
 // ۳. پشتیبانی از SignalR برای قفل‌گذاری هم‌زمان
 builder.Services.AddSignalR();

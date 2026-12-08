@@ -49,7 +49,6 @@ D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\System.Memory.Data.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\System.Runtime.Caching.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\System.Security.Cryptography.ProtectedData.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\System.Security.Permissions.dll
-D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\System.Text.Json.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\System.Windows.Extensions.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\de\Microsoft.SqlServer.Types.resources.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\es\Microsoft.SqlServer.Types.resources.dll
@@ -106,3 +105,16 @@ D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\Swashbuckle.AspNetCore.Swa
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerGen.dll
 D:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerUI.dll
 d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\KRpt.Api.sourcelink.json
+d:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\KRpt.Api.staticwebassets.runtime.json
+d:\Ni Project\K-RPT\backend\KRpt.Api\bin\Debug\net9.0\KRpt.Api.runtimeconfig.dev.json
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\HotReload\browser-tools-key.public.json
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\HotReload\browser-tools-key.private.json
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\jsmodules\jsmodules.build.manifest.json
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\scopedcss\scopedcss.cache
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\compressed\ejyqhu4eph-{0}-tchfgznwy8-tchfgznwy8.gz
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\compressed\z3m31u2iww-{0}-sa4py5ohwe-sa4py5ohwe.gz
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\compressed\e5au1zu037-{0}-v1vy2to33n-v1vy2to33n.gz
+d:\Ni Project\K-RPT\backend\KRpt.Api\obj\Debug\net9.0\compressed\barqqgtm68-{0}-ysew0n4kjn-ysew0n4kjn.gz

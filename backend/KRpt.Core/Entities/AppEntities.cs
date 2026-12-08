@@ -344,3 +344,127 @@ public class PermissionItem
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
+
+// ==========================================
+// موجودیت‌های دامنه کانفیگ‌ها (Configs Domain)
+// ==========================================
+
+[Table("ConfigTreeNodes")]
+public class ConfigTreeNode
+{
+    [Key]
+    public int NodeId { get; set; }
+
+    public int? ParentNodeId { get; set; }
+    [ForeignKey(nameof(ParentNodeId))]
+    public ConfigTreeNode? ParentNode { get; set; }
+
+    public ICollection<ConfigTreeNode> Children { get; set; } = new List<ConfigTreeNode>();
+
+    [Required, MaxLength(200)]
+    public string Title { get; set; } = string.Empty;
+
+    [MaxLength(500)]
+    public string? Description { get; set; }
+
+    public int SortOrder { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<ConfigModule> ConfigModules { get; set; } = new List<ConfigModule>();
+}
+
+[Table("Configs")]
+public class ConfigItem
+{
+    [Key]
+    public int ConfigId { get; set; }
+
+    [Required, MaxLength(100)]
+    public string Code { get; set; } = string.Empty;
+
+    public bool IsActive { get; set; } = true;
+
+    [Required, MaxLength(250)]
+    public string NameFa { get; set; } = string.Empty;
+
+    [MaxLength(250)]
+    public string? NameEn { get; set; }
+
+    public string? DescriptionFa { get; set; }
+    public string? DescriptionEn { get; set; }
+
+    [Required, MaxLength(50)]
+    public string VariableType { get; set; } = "string";
+
+    public string? DefaultValue { get; set; }
+
+    [MaxLength(250)]
+    public string? EffectLocation { get; set; }
+
+    public ReportStatus Status { get; set; } = ReportStatus.Pending;
+
+    public int? VerifiedByUserId { get; set; }
+    [ForeignKey(nameof(VerifiedByUserId))]
+    public User? VerifiedByUser { get; set; }
+    public DateTime? VerifiedAt { get; set; }
+
+    public int? LockedByUserId { get; set; }
+    [ForeignKey(nameof(LockedByUserId))]
+    public User? LockedByUser { get; set; }
+    public DateTime? LockedAt { get; set; }
+    public DateTime? LockHeartbeatAt { get; set; }
+    public Guid? LockSessionId { get; set; }
+
+    public int ViewsCount { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<ConfigModule> ConfigModules { get; set; } = new List<ConfigModule>();
+    public ICollection<ConfigRelation> SourceRelations { get; set; } = new List<ConfigRelation>();
+    public ICollection<ConfigRelation> TargetRelations { get; set; } = new List<ConfigRelation>();
+    public ICollection<ConfigImage> Images { get; set; } = new List<ConfigImage>();
+}
+
+[Table("ConfigModules")]
+public class ConfigModule
+{
+    public int ConfigId { get; set; }
+    [ForeignKey(nameof(ConfigId))]
+    public ConfigItem? Config { get; set; }
+
+    public int NodeId { get; set; }
+    [ForeignKey(nameof(NodeId))]
+    public ConfigTreeNode? Node { get; set; }
+}
+
+[Table("ConfigRelations")]
+public class ConfigRelation
+{
+    public int ConfigId { get; set; }
+    [ForeignKey(nameof(ConfigId))]
+    public ConfigItem? Config { get; set; }
+
+    public int RelatedConfigId { get; set; }
+    [ForeignKey(nameof(RelatedConfigId))]
+    public ConfigItem? RelatedConfig { get; set; }
+}
+
+[Table("ConfigImages")]
+public class ConfigImage
+{
+    [Key]
+    public int ImageId { get; set; }
+
+    public int ConfigId { get; set; }
+    [ForeignKey(nameof(ConfigId))]
+    public ConfigItem? Config { get; set; }
+
+    [Required]
+    public string ImageData { get; set; } = string.Empty;
+
+    public int SortOrder { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

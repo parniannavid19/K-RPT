@@ -1,11 +1,16 @@
 import axios from 'axios';
 import type {
+  ConfigDetail,
+  ConfigSummary,
+  ConfigTreeResponse,
+  CreateConfigItemDto,
   CreatePermissionItemDto,
   CreatePermissionTreeNodeDto,
   CreateUserDto,
   DashboardStats,
   DiffResponse,
   FieldBankItem,
+  ImportConfigRowDto,
   MultiReportDiffResponse,
   ParameterBankItem,
   PermissionItem,
@@ -14,6 +19,7 @@ import type {
   SearchResultItem,
   Tag,
   TreeNode,
+  UpdateConfigItemDto,
   UpdatePermissionItemDto,
   UpdatePermissionTreeNodeDto,
   UpdateUserDto,
@@ -259,6 +265,12 @@ export const systemApi = {
     const res = await api.post('/system/reset');
     return res.data;
   },
+  resetModule: async (
+    module: 'reports' | 'permissions' | 'configs' | 'all'
+  ): Promise<{ success: boolean; module: string; message: string }> => {
+    const res = await api.post(`/system/reset/${module}`);
+    return res.data;
+  },
 };
 
 export const permissionTreeApi = {
@@ -339,6 +351,90 @@ export const permissionsApi = {
 export const dashboardApi = {
   getStats: async (): Promise<DashboardStats> => {
     const res = await api.get<DashboardStats>('/dashboard/stats');
+    return res.data;
+  },
+};
+
+export const configTreeApi = {
+  getTree: async (): Promise<ConfigTreeResponse> => {
+    const res = await api.get<ConfigTreeResponse>('/configtree');
+    return res.data;
+  },
+  createNode: async (data: { parentNodeId?: number | null; title: string; description?: string }): Promise<{ success: boolean; nodeId: number; message: string }> => {
+    const res = await api.post('/configtree', data);
+    return res.data;
+  },
+  updateNode: async (id: number, data: { parentNodeId?: number | null; title: string; description?: string }): Promise<void> => {
+    await api.put(`/configtree/${id}`, data);
+  },
+  deleteNode: async (id: number): Promise<void> => {
+    await api.delete(`/configtree/${id}`);
+  },
+};
+
+export const configsApi = {
+  search: async (params?: {
+    q?: string;
+    code?: string;
+    variableType?: string;
+    isActive?: boolean;
+    status?: number;
+    nodeId?: number;
+    effectLocation?: string;
+    lockedOnly?: boolean;
+  }): Promise<ConfigSummary[]> => {
+    const res = await api.get<ConfigSummary[]>('/configs', { params });
+    return res.data;
+  },
+  getById: async (id: number): Promise<ConfigDetail> => {
+    const res = await api.get<ConfigDetail>(`/configs/${id}`);
+    return res.data;
+  },
+  getNextCode: async (): Promise<string> => {
+    const res = await api.get<{ nextCode: string }>('/configs/next-code');
+    return res.data.nextCode;
+  },
+  create: async (data: CreateConfigItemDto): Promise<{ success: boolean; configId: number; code: string; message: string }> => {
+    const res = await api.post('/configs', data);
+    return res.data;
+  },
+  update: async (id: number, data: UpdateConfigItemDto): Promise<void> => {
+    await api.put(`/configs/${id}`, data);
+  },
+  delete: async (id: number): Promise<void> => {
+    await api.delete(`/configs/${id}`);
+  },
+  lock: async (id: number): Promise<{ success: boolean; sessionId: string; message: string }> => {
+    const res = await api.post(`/configs/${id}/lock`);
+    return res.data;
+  },
+  unlock: async (id: number, sessionId?: string, force = false): Promise<void> => {
+    await api.post(`/configs/${id}/unlock`, null, {
+      params: { sessionId, force },
+    });
+  },
+  heartbeat: async (id: number, sessionId: string): Promise<void> => {
+    await api.post(`/configs/${id}/heartbeat`, null, {
+      params: { sessionId },
+    });
+  },
+  verify: async (id: number): Promise<void> => {
+    await api.post(`/configs/${id}/verify`);
+  },
+  bulkMove: async (configIds: number[], targetNodeId: number, mode: 'add' | 'replace' = 'add'): Promise<{ success: boolean; count: number; message: string }> => {
+    const res = await api.post('/configs/bulk-move', { configIds, targetNodeId, mode });
+    return res.data;
+  },
+  bulkVerify: async (configIds: number[]): Promise<{ success: boolean; count: number; message: string }> => {
+    const res = await api.post('/configs/bulk-verify', { configIds });
+    return res.data;
+  },
+  bulkDelete: async (configIds: number[]): Promise<{ success: boolean; count: number; message: string }> => {
+    const res = await api.post('/configs/bulk-delete', { configIds });
+    return res.data;
+  },
+  importExcel: async (rows: ImportConfigRowDto[]): Promise<{ success: boolean; importedCount: number; skippedCount: number; message: string }> => {
+    const res = await api.post('/configs/import', rows);
     return res.data;
   },
 };

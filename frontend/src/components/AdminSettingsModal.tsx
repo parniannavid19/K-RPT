@@ -52,7 +52,8 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
   const [tagColor, setTagColor] = useState('#3B82F6');
   const [tagSubmitting, setTagSubmitting] = useState(false);
 
-  // متغیرهای ریست سیستم
+  // متغیرهای ریست سیستم (تفکیکی برای هر ماژول یا کل سامانه)
+  const [resetTarget, setResetTarget] = useState<'reports' | 'permissions' | 'configs' | 'all'>('configs');
   const [confirmText, setConfirmText] = useState('');
   const [isResetting, setIsResetting] = useState(false);
 
@@ -220,7 +221,7 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
     }
   };
 
-  // پاکسازی ماک
+  // پاکسازی تفکیکی هر ماژول یا کل سامانه
   const handleExecuteWipe = async () => {
     if (confirmText !== 'RESET') {
       showToast('لطفاً عبارت RESET را دقیق وارد فرمایید.', 'error');
@@ -229,13 +230,13 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
 
     setIsResetting(true);
     try {
-      const res = await systemApi.reset();
+      const res = await systemApi.resetModule(resetTarget);
       showToast(res.message, 'success');
       setConfirmText('');
       onSystemReset();
       onClose();
     } catch (err: any) {
-      showToast(err.response?.data?.message || 'خطا در پاکسازی سیستم', 'error');
+      showToast(err.response?.data?.message || 'خطا در پاکسازی داده‌ها', 'error');
     } finally {
       setIsResetting(false);
     }
@@ -607,31 +608,99 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
           </div>
         )}
 
-        {/* تب ۳: پاکسازی کامل دیتاهای ماک */}
+        {/* تب ۳: ریست تفکیکی ماژول‌ها و پاکسازی سامانه */}
         {activeTab === 'reset' && (
-          <div className="flex-1 overflow-y-auto p-6 space-y-6 max-w-2xl mx-auto">
-            <div className="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-rose-950 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20">
-                <AlertTriangle className="w-7 h-7" />
+          <div className="flex-1 overflow-y-auto p-6 space-y-5 max-w-3xl mx-auto">
+            <div className="bg-rose-50 border border-rose-200 rounded-3xl p-5 text-rose-950 space-y-2">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0">
+                  <AlertTriangle className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-rose-900">ریست تفکیکی ماژول‌ها (گزارش‌ها، دسترسی‌ها، کانفیگ‌ها)</h3>
+                  <p className="text-xs text-rose-800">
+                    می‌توانید داده‌های هر یک از ۳ ماژول را به‌صورت مستقل پاکسازی کنید تا برای ورود یا ایمپورت اکسل جدید آماده شود.
+                  </p>
+                </div>
               </div>
-              <h3 className="font-bold text-base text-rose-900">پاکسازی کامل داده‌های ماک و آزمایشی</h3>
-              <p className="text-xs text-rose-800 leading-relaxed">
-                با اجرای این عملیات، تمامی داده‌های آزمایشی شامل:
-              </p>
-              <ul className="text-xs text-rose-700 list-disc list-inside space-y-1 pr-2">
-                <li>تمام گزارش‌های آزمایشی و فرمول‌های ثبت‌شده</li>
-                <li>تمام ماژول‌ها و ساختار درختی آزمایشی</li>
-                <li>بانک فیلدها، پارامترها و برچسب‌های نمونه</li>
-                <li>کاربران تستی (به جز کاربر اصلی <code>admin</code>)</li>
-              </ul>
-              <p className="text-xs font-bold text-rose-900 pt-1">
-                به طور کامل حذف خواهند شد و دیتابیس بدون هیچ داده آزمایشی، کاملاً خام و آماده ورود اطلاعات واقعی ۳۰۰ گزارش سازمان خواهد بود.
-              </p>
+            </div>
+
+            {/* انتخاب ماژول هدف برای ریست */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setResetTarget('reports')}
+                className={`p-4 rounded-2xl border text-right transition-all cursor-pointer ${
+                  resetTarget === 'reports'
+                    ? 'bg-blue-50 border-blue-500 ring-2 ring-blue-500/20'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="font-black text-xs text-slate-900 mb-1">ریست ماژول گزارش‌ها</div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  حذف تمام گزارش‌ها، درختواره گزارش‌ها، بانک فیلدها، پارامترها، تگ‌ها و روابط. (بدون تغییر در دسترسی‌ها و کانفیگ‌ها)
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setResetTarget('permissions')}
+                className={`p-4 rounded-2xl border text-right transition-all cursor-pointer ${
+                  resetTarget === 'permissions'
+                    ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="font-black text-xs text-slate-900 mb-1">ریست ماژول دسترسی‌ها</div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  حذف تمام سطوح درختی و شناسنامه دسترسی‌ها جهت ایمپورت یا تعریف مجدد. (بدون تغییر در گزارش‌ها و کانفیگ‌ها)
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setResetTarget('configs')}
+                className={`p-4 rounded-2xl border text-right transition-all cursor-pointer ${
+                  resetTarget === 'configs'
+                    ? 'bg-violet-50 border-violet-500 ring-2 ring-violet-500/20'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="font-black text-xs text-slate-900 mb-1">ریست ماژول کانفیگ‌ها</div>
+                <p className="text-[11px] text-slate-500 leading-relaxed">
+                  حذف تمام کانفیگ‌ها، درخت ماژول‌ها، روابط و تصاویر پیوست جهت ایمپورت اکسل جدید. (بدون تغییر در گزارش‌ها و دسترسی‌ها)
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setResetTarget('all')}
+                className={`p-4 rounded-2xl border text-right transition-all cursor-pointer ${
+                  resetTarget === 'all'
+                    ? 'bg-rose-50 border-rose-500 ring-2 ring-rose-500/20'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="font-black text-xs text-rose-800 mb-1">پاکسازی کامل کل سامانه (هر ۳ ماژول)</div>
+                <p className="text-[11px] text-rose-600/90 leading-relaxed">
+                  حذف کامل گزارش‌ها، دسترسی‌ها، کانفیگ‌ها و کاربران غیر ادمین. سامانه کاملاً خام می‌شود.
+                </p>
+              </button>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
               <label className="block text-xs font-bold text-slate-800">
-                جهت تایید قطعی پاکسازی، عبارت <span className="font-mono text-rose-600 font-extrabold">RESET</span> را تایپ نمایید:
+                جهت تایید قطعی پاکسازی{' '}
+                <span className="text-rose-700 font-black">
+                  {resetTarget === 'reports'
+                    ? 'ماژول گزارش‌ها'
+                    : resetTarget === 'permissions'
+                    ? 'ماژول دسترسی‌ها'
+                    : resetTarget === 'configs'
+                    ? 'ماژول کانفیگ‌ها'
+                    : 'کل سامانه (هر ۳ ماژول)'}
+                </span>
+                ، عبارت <span className="font-mono text-rose-600 font-extrabold">RESET</span> را تایپ نمایید:
               </label>
               <input
                 type="text"
@@ -646,7 +715,7 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
                   type="button"
                   onClick={handleExecuteWipe}
                   disabled={confirmText !== 'RESET' || isResetting}
-                  className="w-full py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isResetting ? (
                     <>
@@ -656,7 +725,16 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
                   ) : (
                     <>
                       <Trash2 className="w-4 h-4" />
-                      <span>حذف دائمی تمام داده‌های ماک و آماده‌سازی سیستم خام</span>
+                      <span>
+                        اجرای پاکسازی{' '}
+                        {resetTarget === 'reports'
+                          ? 'ماژول گزارش‌ها'
+                          : resetTarget === 'permissions'
+                          ? 'ماژول دسترسی‌ها'
+                          : resetTarget === 'configs'
+                          ? 'ماژول کانفیگ‌ها'
+                          : 'کامل سامانه'}
+                      </span>
                     </>
                   )}
                 </button>

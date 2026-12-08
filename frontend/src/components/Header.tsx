@@ -13,6 +13,8 @@ interface HeaderProps {
   setActiveDomain: (domain: SystemDomain) => void;
   activeTab: 'detail' | 'search' | 'diff';
   setActiveTab: (tab: 'detail' | 'search' | 'diff') => void;
+  configTab: 'detail' | 'search';
+  setConfigTab: (tab: 'detail' | 'search') => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -24,6 +26,8 @@ export const Header: React.FC<HeaderProps> = ({
   setActiveDomain,
   activeTab,
   setActiveTab,
+  configTab,
+  setConfigTab,
 }) => {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [username, setUsername] = useState('admin');
@@ -115,15 +119,47 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>دسترسی‌ها</span>
               </button>
 
-              <div
-                title="ماژول کانفیگ‌ها در فازهای آتی اضافه خواهد شد"
-                className="px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 flex items-center gap-1 cursor-not-allowed select-none opacity-60"
+              <button
+                onClick={() => setActiveDomain('configs')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  activeDomain === 'configs'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                }`}
               >
-                <Sliders className="w-3.5 h-3.5" />
+                <Sliders className="w-4 h-4" />
                 <span>کانفیگ‌ها</span>
-                <span className="text-[9px] bg-slate-200 text-slate-600 px-1 py-0.2 rounded font-normal">به زودی</span>
-              </div>
+              </button>
             </div>
+
+            {/* تب‌های زیرمجموعه دامنه کانفیگ‌ها */}
+            {activeDomain === 'configs' && (
+              <>
+                <div className="h-5 w-px bg-slate-200 shrink-0" />
+                <nav className="flex space-x-reverse space-x-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
+                  <button
+                    onClick={() => setConfigTab('detail')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                      configTab === 'detail'
+                        ? 'bg-white text-blue-600 shadow-2xs font-bold'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    شناسنامه کانفیگ
+                  </button>
+                  <button
+                    onClick={() => setConfigTab('search')}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                      configTab === 'search'
+                        ? 'bg-white text-blue-600 shadow-2xs font-bold'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    جستجوی پیشرفته
+                  </button>
+                </nav>
+              </>
+            )}
 
             {/* تب‌های زیرمجموعه دامنه گزارش‌ها */}
             {activeDomain === 'reports' && (

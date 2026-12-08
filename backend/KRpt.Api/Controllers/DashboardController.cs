@@ -35,14 +35,24 @@ public class DashboardController : ControllerBase
         var permissionsLocked = await _context.Permissions.CountAsync(p => p.LockedByUserId != null);
         var permissionNodesCount = await _context.PermissionTreeNodes.CountAsync();
 
-        // خلاصه کل
-        var totalEntities = reportsTotal + permissionsTotal;
-        var totalVerified = reportsVerified + permissionsVerified;
-        var totalUnderReview = reportsUnderReview + permissionsUnderReview;
-        var totalPending = reportsPending + permissionsPending;
-        var totalLocked = reportsLocked + permissionsLocked;
-        var verificationRate = totalEntities > 0 
-            ? Math.Round((double)totalVerified / totalEntities * 100, 1) 
+        // آمار کانفیگ‌ها
+        var configsTotal = await _context.Configs.CountAsync();
+        var configsVerified = await _context.Configs.CountAsync(c => c.Status == ReportStatus.Verified);
+        var configsUnderReview = await _context.Configs.CountAsync(c => c.Status == ReportStatus.InProgress);
+        var configsPending = await _context.Configs.CountAsync(c => c.Status == ReportStatus.Pending);
+        var configsLocked = await _context.Configs.CountAsync(c => c.LockedByUserId != null);
+        var configsActive = await _context.Configs.CountAsync(c => c.IsActive);
+        var configsInactive = configsTotal - configsActive;
+        var configNodesCount = await _context.ConfigTreeNodes.CountAsync();
+
+        // خلاصه کل هر ۳ سامانه
+        var totalEntities = reportsTotal + permissionsTotal + configsTotal;
+        var totalVerified = reportsVerified + permissionsVerified + configsVerified;
+        var totalUnderReview = reportsUnderReview + permissionsUnderReview + configsUnderReview;
+        var totalPending = reportsPending + permissionsPending + configsPending;
+        var totalLocked = reportsLocked + permissionsLocked + configsLocked;
+        var verificationRate = totalEntities > 0
+            ? Math.Round((double)totalVerified / totalEntities * 100, 1)
             : 0;
 
         return Ok(new
@@ -67,10 +77,14 @@ public class DashboardController : ControllerBase
             },
             configs = new
             {
-                total = 0,
-                plannedModulesCount = 12,
-                status = "planned",
-                description = "ماژول پیکربندی پارامترها و کانفیگ‌ها در فازهای آتی فعال خواهد شد"
+                total = configsTotal,
+                verified = configsVerified,
+                underReview = configsUnderReview,
+                pending = configsPending,
+                locked = configsLocked,
+                active = configsActive,
+                inactive = configsInactive,
+                totalNodes = configNodesCount
             },
             summary = new
             {

@@ -12,3 +12,4 @@ D:\Ni Project\K-RPT\backend\KRpt.Core\obj\Debug\net9.0\refint\KRpt.Core.dll
 D:\Ni Project\K-RPT\backend\KRpt.Core\obj\Debug\net9.0\KRpt.Core.pdb
 D:\Ni Project\K-RPT\backend\KRpt.Core\obj\Debug\net9.0\ref\KRpt.Core.dll
 d:\Ni Project\K-RPT\backend\KRpt.Core\obj\Debug\net9.0\KRpt.Core.sourcelink.json
+d:\Ni Project\K-RPT\backend\KRpt.Core\obj\Debug\net9.0\KRpt.Core.csproj.Up2Date

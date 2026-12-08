@@ -23,4 +23,14 @@ public class ReportLockHub : Hub
     {
         await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"permission-{permissionId}");
     }
+
+    public async Task JoinConfig(int configId)
+    {
+        await Groups.AddToGroupAsync(Context.ConnectionId, $"config-{configId}");
+    }
+
+    public async Task LeaveConfig(int configId)
+    {
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"config-{configId}");
+    }
 }

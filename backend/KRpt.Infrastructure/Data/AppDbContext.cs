@@ -23,6 +23,11 @@ public class AppDbContext : DbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<PermissionTreeNode> PermissionTreeNodes => Set<PermissionTreeNode>();
     public DbSet<PermissionItem> Permissions => Set<PermissionItem>();
+    public DbSet<ConfigTreeNode> ConfigTreeNodes => Set<ConfigTreeNode>();
+    public DbSet<ConfigItem> Configs => Set<ConfigItem>();
+    public DbSet<ConfigModule> ConfigModules => Set<ConfigModule>();
+    public DbSet<ConfigRelation> ConfigRelations => Set<ConfigRelation>();
+    public DbSet<ConfigImage> ConfigImages => Set<ConfigImage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -94,6 +99,57 @@ public class AppDbContext : DbContext
             .HasOne(p => p.Node)
             .WithMany(n => n.Permissions)
             .HasForeignKey(p => p.NodeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Config tree node recursive relationship
+        modelBuilder.Entity<ConfigTreeNode>()
+            .HasOne(n => n.ParentNode)
+            .WithMany(n => n.Children)
+            .HasForeignKey(n => n.ParentNodeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Unique code on ConfigItem
+        modelBuilder.Entity<ConfigItem>()
+            .HasIndex(c => c.Code)
+            .IsUnique();
+
+        // Composite Key for ConfigModules (Many-to-Many)
+        modelBuilder.Entity<ConfigModule>()
+            .HasKey(cm => new { cm.ConfigId, cm.NodeId });
+
+        modelBuilder.Entity<ConfigModule>()
+            .HasOne(cm => cm.Config)
+            .WithMany(c => c.ConfigModules)
+            .HasForeignKey(cm => cm.ConfigId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ConfigModule>()
+            .HasOne(cm => cm.Node)
+            .WithMany(n => n.ConfigModules)
+            .HasForeignKey(cm => cm.NodeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Composite Key for ConfigRelations (Self-reference Many-to-Many)
+        modelBuilder.Entity<ConfigRelation>()
+            .HasKey(cr => new { cr.ConfigId, cr.RelatedConfigId });
+
+        modelBuilder.Entity<ConfigRelation>()
+            .HasOne(cr => cr.Config)
+            .WithMany(c => c.SourceRelations)
+            .HasForeignKey(cr => cr.ConfigId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ConfigRelation>()
+            .HasOne(cr => cr.RelatedConfig)
+            .WithMany(c => c.TargetRelations)
+            .HasForeignKey(cr => cr.RelatedConfigId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // ConfigImages
+        modelBuilder.Entity<ConfigImage>()
+            .HasOne(ci => ci.Config)
+            .WithMany(c => c.Images)
+            .HasForeignKey(ci => ci.ConfigId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
