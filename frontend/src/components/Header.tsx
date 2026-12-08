@@ -66,10 +66,10 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 gap-4">
+      <div className="w-full px-3 sm:px-5 lg:px-8">
+        <div className="flex flex-wrap lg:flex-nowrap justify-between items-center min-h-16 py-2 lg:py-0 gap-3">
           {/* سمت راست: لوگو، هویت برند و نام سامانه */}
-          <div className="flex items-center space-x-reverse space-x-3.5 shrink-0">
+          <div className="flex items-center space-x-reverse space-x-3 shrink-0">
             <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
               <Database className="w-5 h-5" />
             </div>
@@ -78,12 +78,12 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="font-bold text-lg text-slate-900 tracking-tight">K-RPT</span>
                 <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-2 py-0.5 rounded-full">{APP_VERSION_LABEL}</span>
               </div>
-              <p className="text-[11px] text-slate-500 font-medium">سیستم کا د گ</p>
+              <p className="text-[11px] text-slate-600 font-medium">سیستم کا د گ</p>
             </div>
           </div>
 
           {/* مرکز: ناوبری مرکزی سیستم (گزارش‌ها | دسترسی‌ها | کانفیگ‌ها) و زیربخش‌های فعال */}
-          <div className="flex items-center justify-center gap-3 flex-1 min-w-0">
+          <div className="flex items-center justify-start lg:justify-center gap-2.5 flex-1 min-w-0 overflow-x-auto pb-1 lg:pb-0">
             {/* سوئیچر بخش‌های اصلی سامانه */}
             <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/90 shadow-2xs shrink-0">
               <button

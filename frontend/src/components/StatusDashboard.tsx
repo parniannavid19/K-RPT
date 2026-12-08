@@ -52,8 +52,15 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
     fetchStats();
   }, []);
 
+  const calcRate = (verified: number, total: number) =>
+    total > 0 ? Math.round((verified / total) * 1000) / 10 : 0;
+
+  const reportsRate = stats ? calcRate(stats.reports.verified, stats.reports.total) : 0;
+  const permissionsRate = stats ? calcRate(stats.permissions.verified, stats.permissions.total) : 0;
+  const configsRate = stats ? calcRate(stats.configs.verified, stats.configs.total) : 0;
+
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-slate-50/70 p-6 space-y-6 select-none">
+    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-slate-50/70 p-4 sm:p-6 space-y-6 select-none">
       {/* ۱. بنر خوش‌آمدگویی و هدر داشبورد */}
       <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="absolute left-0 top-0 bottom-0 w-96 bg-white/5 blur-3xl rounded-full pointer-events-none" />
@@ -69,8 +76,8 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
             <h1 className="text-xl md:text-2xl font-black tracking-tight text-white">
               پایش جامع وضعیت گزارش‌ها، دسترسی‌ها و کانفیگ‌ها
             </h1>
-            <p className="text-xs text-blue-100/80 leading-relaxed max-w-2xl">
-              خلاصه برخط وضعیت اعتبارسنجی، گزارش‌های در دست بررسی، درختواره دسترسی‌ها و آمادگی زیرسیستم‌های نرم‌افزار.
+            <p className="text-xs text-blue-100/90 leading-relaxed max-w-2xl">
+              خلاصه برخط وضعیت اعتبارسنجی، گزارش‌های در دست بررسی، درختواره دسترسی‌ها و کانفیگ‌های زیرسیستم‌های نرم‌افزار.
             </p>
           </div>
 
@@ -78,19 +85,54 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
             <button
               onClick={fetchStats}
               disabled={isLoading}
+              aria-label="تازه‌سازی آمار داشبورد"
               className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer backdrop-blur-xs"
               title="تازه‌سازی آمار"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>تازه‌سازی</span>
             </button>
-            <div className="text-[11px] text-blue-200 bg-white/10 border border-white/15 px-3 py-2 rounded-xl flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-300" />
+            <div className="text-[11px] text-blue-100 bg-white/10 border border-white/15 px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-blue-200" />
               <span>به‌روزرسانی: {lastUpdated.toLocaleTimeString('fa-IR')}</span>
             </div>
           </div>
         </div>
       </div>
+
+      {/* اسکلتون بارگذاری اولیه برای جلوگیری از پرش صفحه (CLS) */}
+      {isLoading && !stats ? (
+        <div className="space-y-6" aria-busy="true" aria-label="در حال بارگذاری داشبورد">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="bg-white rounded-2xl p-4 border border-slate-200/90 h-44 animate-shimmer space-y-3">
+                <div className="h-4 w-28 bg-slate-200 rounded-lg" />
+                <div className="h-8 w-24 bg-slate-200 rounded-xl" />
+                <div className="space-y-2 pt-3 border-t border-slate-100">
+                  <div className="h-3 w-full bg-slate-100 rounded" />
+                  <div className="h-3 w-4/5 bg-slate-100 rounded" />
+                  <div className="h-3 w-3/4 bg-slate-100 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-3xl p-5 border border-slate-200/90 h-80 animate-shimmer space-y-4">
+                <div className="h-6 w-40 bg-slate-200 rounded-xl" />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="h-16 bg-slate-100 rounded-2xl" />
+                  <div className="h-16 bg-slate-100 rounded-2xl" />
+                  <div className="h-16 bg-slate-100 rounded-2xl" />
+                  <div className="h-16 bg-slate-100 rounded-2xl" />
+                </div>
+                <div className="h-10 bg-slate-200 rounded-xl" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+      <>
 
       {/* ۲. کارت‌های شاخص کلیدی بالا (Top Key Metrics) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -316,8 +358,19 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
               </div>
             </div>
 
+            {/* نوار پیشرفت تایید گزارش‌ها */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 font-medium">پیشرفت تایید نهایی</span>
+                <span className="font-mono font-bold text-blue-700">{reportsRate}٪</span>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div className="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style={{ width: `${reportsRate}%` }} />
+              </div>
+            </div>
+
             {/* توضیحات تکمیلی */}
-            <div className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div className="text-[11px] text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
               تعداد ماژول‌ها و شاخه‌های سازمانی: <strong className="text-slate-800 font-mono">{stats?.reports.totalNodes ?? 0}</strong> سطح.
               تمامی گزارش‌ها با پارامترها و فرمول‌های محاسباتی آماده بهره‌برداری هستند.
             </div>
@@ -394,8 +447,19 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
               </div>
             </div>
 
+            {/* نوار پیشرفت تایید دسترسی‌ها */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 font-medium">پیشرفت تایید نهایی</span>
+                <span className="font-mono font-bold text-emerald-700">{permissionsRate}٪</span>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div className="bg-emerald-600 h-1.5 rounded-full transition-all duration-500" style={{ width: `${permissionsRate}%` }} />
+              </div>
+            </div>
+
             {/* توضیحات تکمیلی */}
-            <div className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <div className="text-[11px] text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
               تعداد کل سطوح و ماژول‌های درختی: <strong className="text-slate-800 font-mono">{stats?.permissions.totalNodes ?? 0}</strong> سطح.
               تمامی ۲۱ شاخه اصلی بر اساس چیدمان اختصاصی سازمان مرتب‌سازی شده‌اند.
             </div>
@@ -472,15 +536,26 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
               </div>
             </div>
 
+            {/* نوار پیشرفت تایید کانفیگ‌ها */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 font-medium">پیشرفت تایید نهایی</span>
+                <span className="font-mono font-bold text-violet-700">{configsRate}٪</span>
+              </div>
+              <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div className="bg-violet-600 h-1.5 rounded-full transition-all duration-500" style={{ width: `${configsRate}%` }} />
+              </div>
+            </div>
+
             {/* توضیحات تکمیلی */}
-            <div className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
+            <div className="text-[11px] text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 flex items-center justify-between">
               <span>
                 ماژول‌های درختی: <strong className="text-slate-800 font-mono">{stats?.configs.totalNodes ?? 0}</strong>
               </span>
               <span className="flex items-center gap-2">
                 <span className="text-emerald-700 font-bold">فعال: {stats?.configs.active ?? 0}</span>
                 <span className="text-slate-300">|</span>
-                <span className="text-slate-500 font-bold">غیرفعال: {stats?.configs.inactive ?? 0}</span>
+                <span className="text-slate-600 font-bold">غیرفعال: {stats?.configs.inactive ?? 0}</span>
               </span>
             </div>
           </div>
@@ -524,6 +599,13 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
               <Shield className="w-3.5 h-3.5" />
               <span>درختواره دسترسی‌ها</span>
             </button>
+            <button
+              onClick={() => onNavigateDomain('configs')}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Sliders className="w-3.5 h-3.5" />
+              <span>مدیریت کانفیگ‌ها</span>
+            </button>
             {onOpenFieldBank && (
               <button
                 onClick={onOpenFieldBank}
@@ -545,6 +627,8 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

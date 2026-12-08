@@ -5,6 +5,18 @@
   --font-mono: 'Vazirmatn FD', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
+:root {
+  --color-primary: #1e40af;
+  --color-secondary: #3b82f6;
+  --color-accent: #d97706;
+  --color-surface: #ffffff;
+  --color-background: #f8fafc;
+  --color-muted: #e9eef6;
+  --color-border: #e2e8f0;
+  --radius-card: 1.5rem;
+  --motion-duration: 200ms;
+}
+
 *,
 *::before,
 *::after {
@@ -61,7 +73,7 @@ select::placeholder {
   font-feature-settings: "ss01" 1, "ss01" on !important;
 }
 
-/* کلیه اعداد، ارقام، کدها و مقادیر مونو اسپیس با فونت وزیر متن */
+/* کلیه اعداد، ارقام، کدها و مقادیر مونو اسپیس با فونت وزیر متن و تراز هم‌عرض */
 code,
 pre,
 kbd,
@@ -69,9 +81,11 @@ samp,
 .font-mono,
 [class*="font-mono"],
 input[type="number"],
-.number {
+.number,
+td {
   font-family: 'Vazirmatn FD', 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  font-feature-settings: "ss01" 1, "ss01" on !important;
+  font-feature-settings: "ss01" 1, "ss01" on, "tnum" 1 !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Custom scrollbar for RTL */
@@ -104,4 +118,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .animate-shimmer {
   animation: shimmer 1.5s infinite ease-in-out;
+}
+
+/* Accessibility: respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

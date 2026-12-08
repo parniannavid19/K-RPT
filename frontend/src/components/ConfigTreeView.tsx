@@ -374,28 +374,32 @@ export const ConfigTreeView: React.FC<ConfigTreeViewProps> = ({
             <button
               onClick={onOpenDuplicateModal}
               title="تشخیص کانفیگ‌های تکراری"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 border border-transparent hover:border-amber-200 transition-colors cursor-pointer"
+              aria-label="تشخیص کانفیگ‌های تکراری"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 border border-transparent hover:border-amber-200 transition-colors cursor-pointer"
             >
               <CopyX className="w-4 h-4" />
             </button>
             <button
               onClick={onOpenExcelModal}
               title="ورود و خروج اکسل کانفیگ‌ها"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors cursor-pointer"
+              aria-label="ورود و خروج اکسل کانفیگ‌ها"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors cursor-pointer"
             >
               <FileSpreadsheet className="w-4 h-4" />
             </button>
             <button
               onClick={handleCollapseAll}
               title="بستن همه شاخه‌ها"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition-colors cursor-pointer"
+              aria-label="بستن همه شاخه‌ها"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
             >
               <Minimize2 className="w-4 h-4" />
             </button>
             <button
               onClick={togglePresetWidth}
               title={sidebarWidth >= 480 ? 'نمای استاندارد' : 'نمای عریض'}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+              aria-label={sidebarWidth >= 480 ? 'تغییر به نمای استاندارد' : 'تغییر به نمای عریض'}
+              className="p-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
             >
               <Maximize2 className="w-4 h-4" />
             </button>
@@ -494,7 +498,11 @@ export const ConfigTreeView: React.FC<ConfigTreeViewProps> = ({
       {/* بدنه درخت */}
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
         {isLoading ? (
-          <div className="p-6 text-center text-xs text-slate-400">در حال بارگذاری درختواره کانفیگ‌ها...</div>
+          <div className="p-2 space-y-2" aria-busy="true" aria-label="در حال بارگذاری درختواره کانفیگ‌ها">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <div key={i} className="h-8 rounded-xl bg-slate-100 animate-shimmer" />
+            ))}
+          </div>
         ) : (
           <>
             {filteredNodes.map((node) => renderNode(node, 0))}

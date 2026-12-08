@@ -411,9 +411,19 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
 
   if (isLoading && !isCreatingNew) {
     return (
-      <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">
-        <RefreshCw className="w-5 h-5 animate-spin ml-2" />
-        در حال بارگذاری شناسنامه کانفیگ...
+      <div className="flex-1 overflow-y-auto p-5 lg:p-6" aria-busy="true" aria-label="در حال بارگذاری شناسنامه کانفیگ">
+        <div className="max-w-5xl mx-auto space-y-5">
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 h-32 animate-shimmer space-y-3">
+            <div className="h-5 w-40 bg-slate-200 rounded-lg" />
+            <div className="h-7 w-80 bg-slate-200 rounded-xl" />
+          </div>
+          <div className="bg-white rounded-3xl border border-slate-200/90 p-5 h-72 animate-shimmer grid grid-cols-2 gap-4">
+            <div className="h-12 bg-slate-100 rounded-xl" />
+            <div className="h-12 bg-slate-100 rounded-xl" />
+            <div className="h-12 bg-slate-100 rounded-xl" />
+            <div className="h-12 bg-slate-100 rounded-xl" />
+          </div>
+        </div>
       </div>
     );
   }
