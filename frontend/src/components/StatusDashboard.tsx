@@ -60,9 +60,9 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
   const configsRate = stats ? calcRate(stats.configs.verified, stats.configs.total) : 0;
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-y-auto bg-slate-50/70 p-4 sm:p-6 space-y-6 select-none">
+    <div className="flex-1 h-full overflow-y-auto bg-slate-50/70 p-4 sm:p-6 space-y-6 select-none">
       {/* ۱. بنر خوش‌آمدگویی و هدر داشبورد */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
+      <div className="shrink-0 bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="absolute left-0 top-0 bottom-0 w-96 bg-white/5 blur-3xl rounded-full pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           <div className="space-y-1.5">
