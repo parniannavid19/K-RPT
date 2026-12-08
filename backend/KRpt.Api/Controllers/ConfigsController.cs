@@ -42,6 +42,23 @@ public class ConfigsController : ControllerBase
         return input.Replace('ي', 'ی').Replace('ك', 'ک').Trim();
     }
 
+    private static readonly string[] AllowedImagePrefixes =
+    {
+        "data:image/png;base64,",
+        "data:image/jpeg;base64,",
+        "data:image/jpg;base64,",
+        "data:image/webp;base64,",
+        "data:image/gif;base64,"
+    };
+
+    private static bool IsSafeRasterImageDataUrl(string? data)
+    {
+        if (string.IsNullOrWhiteSpace(data)) return false;
+        // Max ~7MB base64 (~5MB raw image)
+        if (data.Length > 7_000_000) return false;
+        return AllowedImagePrefixes.Any(prefix => data.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    }
+
     private int GetCurrentUserId()
     {
         var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -266,8 +283,10 @@ public class ConfigsController : ControllerBase
             int order = 1;
             foreach (var img in dto.Images.Take(3))
             {
-                if (!string.IsNullOrWhiteSpace(img))
-                    config.Images.Add(new ConfigImage { ImageData = img, SortOrder = order++ });
+                if (string.IsNullOrWhiteSpace(img)) continue;
+                if (!IsSafeRasterImageDataUrl(img))
+                    return BadRequest(new { message = "فرمت تصویر مجاز نیست. فقط تصاویر PNG، JPG، WEBP و GIF (حداکثر ۵ مگابایت) پذیرفته می‌شوند." });
+                config.Images.Add(new ConfigImage { ImageData = img, SortOrder = order++ });
             }
         }
 
@@ -382,8 +401,10 @@ public class ConfigsController : ControllerBase
             int order = 1;
             foreach (var img in dto.Images.Take(3))
             {
-                if (!string.IsNullOrWhiteSpace(img))
-                    config.Images.Add(new ConfigImage { ConfigId = id, ImageData = img, SortOrder = order++ });
+                if (string.IsNullOrWhiteSpace(img)) continue;
+                if (!IsSafeRasterImageDataUrl(img))
+                    return BadRequest(new { message = "فرمت تصویر مجاز نیست. فقط تصاویر PNG، JPG، WEBP و GIF (حداکثر ۵ مگابایت) پذیرفته می‌شوند." });
+                config.Images.Add(new ConfigImage { ConfigId = id, ImageData = img, SortOrder = order++ });
             }
         }
 

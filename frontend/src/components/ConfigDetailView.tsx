@@ -40,6 +40,21 @@ interface ConfigDetailViewProps {
   onSelectConfig: (id: number) => void;
 }
 
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const ALLOWED_IMAGE_DATA_PREFIXES = [
+  'data:image/png;base64,',
+  'data:image/jpeg;base64,',
+  'data:image/jpg;base64,',
+  'data:image/webp;base64,',
+  'data:image/gif;base64,',
+];
+
+const isSafeImageSrc = (src?: string | null): boolean => {
+  if (!src) return false;
+  const lower = src.trim().toLowerCase();
+  return ALLOWED_IMAGE_DATA_PREFIXES.some((p) => lower.startsWith(p));
+};
+
 const VARIABLE_TYPES = [
   { value: 'string', label: 'متنی (string)' },
   { value: 'number', label: 'عددی (number)' },
@@ -356,8 +371,8 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
       return;
     }
     Array.from(files).forEach((file) => {
-      if (!file.type.startsWith('image/')) {
-        showToast('فقط فایل‌های تصویری مجاز هستند.', 'error');
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        showToast('فرمت تصویر مجاز نیست. فقط فرمت‌های PNG، JPG، WEBP و GIF مجاز هستند (SVG مسدود است).', 'error');
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
@@ -1024,7 +1039,7 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   multiple
                   className="hidden"
                   onChange={(e) => handleImageUpload(e.target.files)}
@@ -1041,9 +1056,9 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
             )}
           </div>
 
-          {images.length > 0 ? (
+          {images.filter(isSafeImageSrc).length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {images.map((img, idx) => (
+              {images.filter(isSafeImageSrc).map((img, idx) => (
                 <div
                   key={idx}
                   className="relative group rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 aspect-video"
