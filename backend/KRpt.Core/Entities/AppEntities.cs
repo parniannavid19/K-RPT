@@ -468,3 +468,55 @@ public class ConfigImage
     public int SortOrder { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+// ==========================================
+// ماتریس ارتباط بین ۳ ماژول (Cross-Domain Traceability)
+// ==========================================
+
+[Table("ReportPermissions")]
+public class ReportPermission
+{
+    public int ReportId { get; set; }
+    [ForeignKey(nameof(ReportId))]
+    public Report? Report { get; set; }
+
+    public int PermissionId { get; set; }
+    [ForeignKey(nameof(PermissionId))]
+    public PermissionItem? Permission { get; set; }
+
+    [MaxLength(500)]
+    public string? Note { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+[Table("ReportConfigs")]
+public class ReportConfig
+{
+    public int ReportId { get; set; }
+    [ForeignKey(nameof(ReportId))]
+    public Report? Report { get; set; }
+
+    public int ConfigId { get; set; }
+    [ForeignKey(nameof(ConfigId))]
+    public ConfigItem? Config { get; set; }
+
+    [MaxLength(500)]
+    public string? Note { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+[Table("ConfigPermissions")]
+public class ConfigPermission
+{
+    public int ConfigId { get; set; }
+    [ForeignKey(nameof(ConfigId))]
+    public ConfigItem? Config { get; set; }
+
+    public int PermissionId { get; set; }
+    [ForeignKey(nameof(PermissionId))]
+    public PermissionItem? Permission { get; set; }
+
+    [MaxLength(500)]
+    public string? Note { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}

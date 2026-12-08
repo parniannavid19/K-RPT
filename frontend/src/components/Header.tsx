@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { SystemDomain, User } from '../types';
-import { BarChart3, Database, LayoutDashboard, LogIn, LogOut, Settings, Shield, ShieldCheck, Sliders } from 'lucide-react';
+import { BarChart3, Database, LayoutDashboard, LogIn, LogOut, Search, Settings, Shield, ShieldCheck, Sliders } from 'lucide-react';
 import { authApi } from '../api/client';
 import { APP_VERSION_LABEL } from '../config/version';
 
@@ -9,6 +9,7 @@ interface HeaderProps {
   onUserChange: (user: User | null) => void;
   onOpenFieldBank: () => void;
   onOpenAdminSettings: () => void;
+  onOpenGlobalSearch: () => void;
   activeDomain: SystemDomain;
   setActiveDomain: (domain: SystemDomain) => void;
   activeTab: 'detail' | 'search' | 'diff';
@@ -22,6 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   onUserChange,
   onOpenFieldBank,
   onOpenAdminSettings,
+  onOpenGlobalSearch,
   activeDomain,
   setActiveDomain,
   activeTab,
@@ -82,8 +84,8 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* مرکز: ناوبری مرکزی سیستم (گزارش‌ها | دسترسی‌ها | کانفیگ‌ها) و زیربخش‌های فعال */}
-          <div className="flex items-center justify-start lg:justify-center gap-2.5 flex-1 min-w-0 overflow-x-auto pb-1 lg:pb-0">
+          {/* ناوبری ثابت متصل به سمت راست تا با جابجایی بین سیستم‌ها محل دکمه‌ها ثابت بماند */}
+          <div className="flex items-center justify-start gap-2.5 flex-1 min-w-0 overflow-x-auto pb-1 lg:pb-0">
             {/* سوئیچر بخش‌های اصلی سامانه */}
             <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/90 shadow-2xs shrink-0">
               <button
@@ -164,14 +166,14 @@ export const Header: React.FC<HeaderProps> = ({
               </>
             )}
 
-            {/* تب‌های زیرمجموعه دامنه گزارش‌ها */}
+            {/* تب‌های زیرمجموعه دامنه گزارش‌ها و بانک مرکزی فیلدها */}
             {activeDomain === 'reports' && (
               <>
                 <div className="h-5 w-px bg-slate-200 shrink-0" />
-                <nav className="flex space-x-reverse space-x-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
+                <nav className="flex space-x-reverse space-x-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 shrink-0">
                   <button
                     onClick={() => setActiveTab('detail')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                       activeTab === 'detail'
                         ? 'bg-white text-blue-600 shadow-2xs font-bold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -181,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                   <button
                     onClick={() => setActiveTab('search')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                       activeTab === 'search'
                         ? 'bg-white text-blue-600 shadow-2xs font-bold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -191,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                   <button
                     onClick={() => setActiveTab('diff')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                       activeTab === 'diff'
                         ? 'bg-white text-blue-600 shadow-2xs font-bold'
                         : 'text-slate-600 hover:text-slate-900'
@@ -200,23 +202,32 @@ export const Header: React.FC<HeaderProps> = ({
                     مقایسه گزارش‌ها
                   </button>
                 </nav>
+                <button
+                  onClick={onOpenFieldBank}
+                  className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl font-medium flex items-center gap-1.5 transition-colors border border-slate-200 shadow-2xs active:scale-95 shrink-0 cursor-pointer"
+                >
+                  <Database className="w-3.5 h-3.5 text-slate-500" />
+                  <span>بانک مرکزی فیلدها</span>
+                </button>
               </>
             )}
           </div>
 
-          {/* بخش کاربری، بانک فیلدها و دکمه تنظیمات ادمین */}
-          <div className="flex items-center gap-3">
-            {/* دکمه‌های مخازن داده و ابزارها (بانک فیلدها مختص گزارش‌ها) */}
+          {/* بخش ثابت سمت چپ: جستجوی سراسری، تنظیمات ادمین و پروفایل کاربر */}
+          <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2">
-              {activeDomain === 'reports' && (
-                <button
-                  onClick={onOpenFieldBank}
-                  className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-medium flex items-center gap-1.5 transition-colors border border-slate-200 shadow-2xs active:scale-95"
-                >
-                  <Database className="w-4 h-4 text-slate-500" />
-                  <span>بانک مرکزی فیلدها</span>
-                </button>
-              )}
+              <button
+                onClick={onOpenGlobalSearch}
+                title="جستجوی سراسری در گزارش‌ها، دسترسی‌ها و کانفیگ‌ها (Ctrl+K)"
+                aria-label="جستجوی سراسری"
+                className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl font-medium flex items-center gap-2 transition-colors border border-slate-200 shadow-2xs cursor-pointer"
+              >
+                <Search className="w-4 h-4 text-blue-600" />
+                <span className="hidden xl:inline">جستجوی سراسری</span>
+                <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-white text-slate-500 rounded border border-slate-200">
+                  Ctrl+K
+                </kbd>
+              </button>
 
               {/* دکمه تنظیمات مخصوص مدیر سیستم (Admin) */}
               {currentUser?.roleId === 3 && (

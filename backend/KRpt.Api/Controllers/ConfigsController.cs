@@ -19,15 +19,18 @@ public class ConfigsController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IConfigLockService _lockService;
     private readonly IHubContext<ReportLockHub> _hubContext;
+    private readonly IAuditService _auditService;
 
     public ConfigsController(
         AppDbContext context,
         IConfigLockService lockService,
-        IHubContext<ReportLockHub> hubContext)
+        IHubContext<ReportLockHub> hubContext,
+        IAuditService auditService)
     {
         _context = context;
         _lockService = lockService;
         _hubContext = hubContext;
+        _auditService = auditService;
     }
 
     private static string NormalizePersian(string? input)
@@ -311,6 +314,7 @@ public class ConfigsController : ControllerBase
             await _context.SaveChangesAsync();
         }
 
+        await _auditService.LogAsync("Config", config.ConfigId, "Create", GetCurrentUserId(), $"ایجاد کانفیگ جدید «{config.NameFa}» (#{config.Code})");
         return Ok(new { success = true, configId = config.ConfigId, code = config.Code, message = "کانفیگ جدید با موفقیت ایجاد شد." });
     }
 
@@ -409,6 +413,7 @@ public class ConfigsController : ControllerBase
         }
 
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Config", id, "Update", currentUserId, $"ویرایش کانفیگ «{config.NameFa}» (#{config.Code}) — پیش‌فرض: {config.DefaultValue ?? "—"}");
 
         await _hubContext.Clients.All.SendAsync("ConfigLockChanged", new
         {
@@ -434,8 +439,11 @@ public class ConfigsController : ControllerBase
             .ToListAsync();
         _context.ConfigRelations.RemoveRange(rels);
 
+        var deletedName = config.NameFa;
+        var deletedCode = config.Code;
         _context.Configs.Remove(config);
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Config", id, "Delete", GetCurrentUserId(), $"حذف کانفیگ «{deletedName}» (#{deletedCode})");
 
         return Ok(new { success = true, message = "کانفیگ با موفقیت حذف شد." });
     }
@@ -522,6 +530,7 @@ public class ConfigsController : ControllerBase
         config.LockSessionId = null;
 
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Config", id, "Verify", userId, $"تایید نهایی کانفیگ «{config.NameFa}» (#{config.Code})");
 
         await _hubContext.Clients.All.SendAsync("ConfigVerified", new
         {

@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { permissionsApi } from '../api/client';
 import { useToast } from './Toast';
+import { EntityLinksPanel } from './EntityLinksPanel';
+import { AuditHistoryPanel } from './AuditHistoryPanel';
 
 interface PermissionDetailViewProps {
   permission: PermissionItem | null;
@@ -28,6 +30,7 @@ interface PermissionDetailViewProps {
   currentUser: User | null;
   onRefresh: () => void;
   onDeleted?: () => void;
+  onJumpToConfig?: (configId: number) => void;
   isLoading: boolean;
 }
 
@@ -37,6 +40,7 @@ export const PermissionDetailView: React.FC<PermissionDetailViewProps> = ({
   currentUser,
   onRefresh,
   onDeleted,
+  onJumpToConfig,
   isLoading,
 }) => {
   const { showToast } = useToast();
@@ -755,13 +759,24 @@ export const PermissionDetailView: React.FC<PermissionDetailViewProps> = ({
 
             {/* تاریخ آخرین به‌روزرسانی */}
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-              <span className="text-slate-400 text-[10px] block font-medium">آخرین به‌روزرسانی</span>
+              <span className="text-slate-500 text-[10px] block font-medium">آخرین به‌روزرسانی</span>
               <div className="font-mono text-slate-700">
                 {permission.updatedAt ? new Date(permission.updatedAt).toLocaleDateString('fa-IR') : '—'}
               </div>
             </div>
           </div>
         </div>
+
+        {/* تحلیل اثرگذاری: کانفیگ‌های مرتبط با این دسترسی */}
+        <EntityLinksPanel
+          mode="permission"
+          entityId={permission.permissionId}
+          currentUser={currentUser}
+          onJumpToConfig={onJumpToConfig}
+        />
+
+        {/* تاریخچه تغییرات و لاگ ممیزی */}
+        <AuditHistoryPanel entityName="Permission" entityId={permission.permissionId} />
       </div>
 
       {/* مدال انتقال سریع دسترسی به سطح دیگر */}

@@ -19,15 +19,18 @@ public class PermissionsController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IPermissionLockService _lockService;
     private readonly IHubContext<ReportLockHub> _hubContext;
+    private readonly IAuditService _auditService;
 
     public PermissionsController(
         AppDbContext context,
         IPermissionLockService lockService,
-        IHubContext<ReportLockHub> hubContext)
+        IHubContext<ReportLockHub> hubContext,
+        IAuditService auditService)
     {
         _context = context;
         _lockService = lockService;
         _hubContext = hubContext;
+        _auditService = auditService;
     }
 
     [HttpGet("by-node/{nodeId}")]
@@ -192,6 +195,7 @@ public class PermissionsController : ControllerBase
         permission.LockSessionId = null;
 
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Permission", id, "Update", currentUserId, $"ویرایش دسترسی «{permission.PersianName}» (#{permission.ResourceNumber})");
 
         // اطلاع‌رسانی SignalR به سایر کلاینت‌ها
         await _hubContext.Clients.All.SendAsync("PermissionLockChanged", new
@@ -329,6 +333,7 @@ public class PermissionsController : ControllerBase
         permission.LockSessionId = null;
 
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Permission", id, "Verify", userId, $"تایید نهایی دسترسی «{permission.PersianName}»");
 
         await _hubContext.Clients.All.SendAsync("PermissionVerified", new
         {

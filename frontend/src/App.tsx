@@ -14,6 +14,7 @@ import { ConfigDetailView } from './components/ConfigDetailView';
 import { ConfigSearchView } from './components/ConfigSearchView';
 import { ConfigExcelModal } from './components/ConfigExcelModal';
 import { ConfigDuplicateModal } from './components/ConfigDuplicateModal';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { ToastProvider, useToast } from './components/Toast';
 import type {
   ConfigDetail,
@@ -77,6 +78,7 @@ function MainApp() {
   const [defaultConfigModuleId, setDefaultConfigModuleId] = useState<number | undefined>(undefined);
   const [isConfigExcelOpen, setIsConfigExcelOpen] = useState(false);
   const [isConfigDuplicateOpen, setIsConfigDuplicateOpen] = useState(false);
+  const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
 
   // بررسی نشست فعال از طریق کوکی HttpOnly و پاکسازی مقادیر قدیمی از localStorage
   useEffect(() => {
@@ -244,17 +246,21 @@ function MainApp() {
     }
   }, [selectedConfigId, isCreatingNewConfig]);
 
-  // بستن سراسری کلیه پنجره‌های شناور با دکمه Esc
+  // کلیدهای میانبر سراسری: Ctrl+K برای جستجوی سراسری و Esc برای بستن پنجره‌های شناور
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsGlobalSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        if (isGlobalSearchOpen) setIsGlobalSearchOpen(false);
         if (isFieldBankOpen) setIsFieldBankOpen(false);
         if (isAdminSettingsOpen) setIsAdminSettingsOpen(false);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [isFieldBankOpen, isAdminSettingsOpen]);
+  }, [isFieldBankOpen, isAdminSettingsOpen, isGlobalSearchOpen]);
 
   // اتصال به SignalR برای همگام‌سازی لحظه‌ای گزارش‌ها و دسترسی‌ها
   useEffect(() => {
@@ -343,7 +349,22 @@ function MainApp() {
 
   const handleSelectReport = (id: number) => {
     setSelectedReportId(id);
+    setActiveDomain('reports');
     setActiveTab('detail');
+  };
+
+  const handleJumpToPermission = (id: number) => {
+    setSelectedPermissionId(id);
+    setActiveDomain('permissions');
+    loadPermissionTree();
+  };
+
+  const handleJumpToConfig = (id: number) => {
+    setIsCreatingNewConfig(false);
+    setSelectedConfigId(id);
+    setActiveDomain('configs');
+    setConfigTab('detail');
+    loadConfigTree();
   };
 
   const handleCompareWith = (targetId: number) => {
@@ -376,6 +397,7 @@ function MainApp() {
         }}
         onOpenFieldBank={() => setIsFieldBankOpen(true)}
         onOpenAdminSettings={() => setIsAdminSettingsOpen(true)}
+        onOpenGlobalSearch={() => setIsGlobalSearchOpen(true)}
         activeDomain={activeDomain}
         setActiveDomain={(domain) => {
           setActiveDomain(domain);
@@ -493,6 +515,8 @@ function MainApp() {
                     setIsCreatingNewConfig(false);
                     setSelectedConfigId(id);
                   }}
+                  onJumpToReport={handleSelectReport}
+                  onJumpToPermission={handleJumpToPermission}
                 />
               ) : (
                 <ConfigSearchView
@@ -535,6 +559,7 @@ function MainApp() {
                   setPermissionDetail(null);
                   loadPermissionTree();
                 }}
+                onJumpToConfig={handleJumpToConfig}
                 isLoading={permissionLoading}
               />
             </main>
@@ -553,6 +578,15 @@ function MainApp() {
             loadReport(selectedReportId);
           }
         }}
+      />
+
+      {/* مدال جستجوی سراسری واحد (Ctrl+K) */}
+      <GlobalSearchModal
+        isOpen={isGlobalSearchOpen}
+        onClose={() => setIsGlobalSearchOpen(false)}
+        onJumpToReport={handleSelectReport}
+        onJumpToPermission={handleJumpToPermission}
+        onJumpToConfig={handleJumpToConfig}
       />
 
       {/* مدال ورود/خروج اکسل کانفیگ‌ها */}

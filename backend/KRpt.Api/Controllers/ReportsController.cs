@@ -19,12 +19,14 @@ public class ReportsController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IReportLockService _lockService;
     private readonly IHubContext<ReportLockHub> _hubContext;
+    private readonly IAuditService _auditService;
 
-    public ReportsController(AppDbContext context, IReportLockService lockService, IHubContext<ReportLockHub> hubContext)
+    public ReportsController(AppDbContext context, IReportLockService lockService, IHubContext<ReportLockHub> hubContext, IAuditService auditService)
     {
         _context = context;
         _lockService = lockService;
         _hubContext = hubContext;
+        _auditService = auditService;
     }
 
     [HttpGet("{id}")]
@@ -191,6 +193,7 @@ public class ReportsController : ControllerBase
         report.LockSessionId = null;
 
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Report", id, "Verify", userId, $"تایید نهایی گزارش «{report.Title}»");
 
         await _hubContext.Clients.All.SendAsync("ReportVerified", new
         {
@@ -273,6 +276,7 @@ public class ReportsController : ControllerBase
             }
 
             await _context.SaveChangesAsync();
+            await _auditService.LogAsync("Report", id, "Update", userId, $"ویرایش شناسنامه گزارش «{report.Title}»");
             return Ok(new { success = true, message = "تغییرات گزارش با موفقیت ثبت شد." });
         }
         catch (Exception ex)
@@ -297,8 +301,10 @@ public class ReportsController : ControllerBase
             _context.ReportTreeNodes.Remove(report.Node);
         }
 
+        var deletedTitle = report.Title;
         _context.Reports.Remove(report);
         await _context.SaveChangesAsync();
+        await _auditService.LogAsync("Report", id, "Delete", GetCurrentUserId(), $"حذف گزارش «{deletedTitle}»");
 
         await _hubContext.Clients.All.SendAsync("ReportDeleted", id);
 

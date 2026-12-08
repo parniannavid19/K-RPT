@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import type { DashboardStats, SystemDomain, User } from '../types';
 import { dashboardApi } from '../api/client';
 import {
-  Activity,
   ArrowLeft,
   BarChart3,
   CheckCircle2,
@@ -15,7 +14,6 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
-  Zap,
 } from 'lucide-react';
 
 interface StatusDashboardProps {
@@ -27,9 +25,6 @@ interface StatusDashboardProps {
 
 export const StatusDashboard: React.FC<StatusDashboardProps> = ({
   onNavigateDomain,
-  currentUser,
-  onOpenFieldBank,
-  onOpenAdminSettings,
 }) => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -571,59 +566,96 @@ export const StatusDashboard: React.FC<StatusDashboardProps> = ({
         </div>
       </div>
 
-      {/* ۴. نوار دسترسی سریع و سلامت داده‌ها */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="text-xs font-bold text-slate-900">دسترسی‌های سریع به امکانات سیستم</h4>
-              <p className="text-[11px] text-slate-400">جابجایی آنی بین بخش‌های پرکاربرد بدون فوت وقت</p>
-            </div>
+      {/* ۴. بخش تحلیلی داشبورد: توزیع ماژول‌ها و آخرین فعالیت‌ها */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* توزیع گزارش‌ها بر اساس ماژول */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h4 className="text-xs font-black text-slate-900">توزیع گزارش‌ها در ماژول‌های برتر</h4>
+            <span className="text-[10px] font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded-lg">Top 6</span>
           </div>
+          <div className="space-y-2.5">
+            {(stats?.analytics?.topReportModules || []).map((m, idx) => {
+              const maxVal = Math.max(1, ...(stats?.analytics?.topReportModules || []).map((x) => x.total));
+              const pct = Math.round((m.total / maxVal) * 100);
+              return (
+                <div key={idx} className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-700 font-bold truncate max-w-[70%]">{m.moduleName}</span>
+                    <span className="font-mono text-slate-600">
+                      {m.total.toLocaleString('fa-IR')} <span className="text-[10px] text-emerald-700">({m.verified} تایید)</span>
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => onNavigateDomain('reports')}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>فهرست گزارش‌ها</span>
-            </button>
-            <button
-              onClick={() => onNavigateDomain('permissions')}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>درختواره دسترسی‌ها</span>
-            </button>
-            <button
-              onClick={() => onNavigateDomain('configs')}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <Sliders className="w-3.5 h-3.5" />
-              <span>مدیریت کانفیگ‌ها</span>
-            </button>
-            {onOpenFieldBank && (
-              <button
-                onClick={onOpenFieldBank}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <Database className="w-3.5 h-3.5" />
-                <span>بانک مرکزی فیلدها</span>
-              </button>
+        {/* توزیع کانفیگ‌ها بر اساس ماژول */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h4 className="text-xs font-black text-slate-900">توزیع کانفیگ‌ها در ماژول‌های برتر</h4>
+            <span className="text-[10px] font-mono text-violet-700 bg-violet-50 px-2 py-0.5 rounded-lg">Top 6</span>
+          </div>
+          <div className="space-y-2.5">
+            {stats?.analytics?.topConfigModules?.length ? (
+              stats.analytics.topConfigModules.map((m, idx) => {
+                const maxVal = Math.max(1, ...(stats?.analytics?.topConfigModules || []).map((x) => x.total));
+                const pct = Math.round((m.total / maxVal) * 100);
+                return (
+                  <div key={idx} className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-700 font-bold truncate max-w-[70%]">{m.moduleName}</span>
+                      <span className="font-mono text-slate-600">
+                        {m.total.toLocaleString('fa-IR')} <span className="text-[10px] text-emerald-700">({m.verified} تایید)</span>
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                      <div className="bg-violet-500 h-1.5 rounded-full" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-xs text-slate-500 py-6 text-center">
+                هنوز ماژول درختی به کانفیگ‌ها منتسب نشده است.
+              </p>
             )}
-            {currentUser?.roleId === 3 && onOpenAdminSettings && (
-              <button
-                onClick={onOpenAdminSettings}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 transition-all cursor-pointer"
-              >
-                <Activity className="w-3.5 h-3.5 text-blue-400" />
-                <span>مدیریت کاربران و سیستم</span>
-              </button>
-            )}
+          </div>
+        </div>
+
+        {/* آخرین فعالیت‌ها (Audit Trail) + ماتریس ارتباطات */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 space-y-3 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <h4 className="text-xs font-black text-slate-900">آخرین رویدادهای ممیزی (Audit Trail)</h4>
+              <span className="text-[10px] font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg">
+                {((stats?.summary.reportPermissionLinks ?? 0) + (stats?.summary.reportConfigLinks ?? 0)).toLocaleString('fa-IR')} ارتباط بین‌ماژولی
+              </span>
+            </div>
+            <div className="space-y-2 max-h-52 overflow-y-auto">
+              {stats?.analytics?.recentActivity?.length ? (
+                stats.analytics.recentActivity.map((act) => (
+                  <div key={act.logId} className="p-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px] space-y-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-slate-800">{act.userFullName}</span>
+                      <span className="font-mono text-[10px] text-slate-500">
+                        {new Date(act.createdAt).toLocaleTimeString('fa-IR')}
+                      </span>
+                    </div>
+                    <p className="text-slate-600 truncate">{act.changeDetails || act.actionType}</p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-500 py-6 text-center">
+                  با اولین ویرایش، تایید یا اتصال بین‌ماژولی، رویدادها اینجا ثبت می‌شوند.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>

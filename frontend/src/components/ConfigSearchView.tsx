@@ -425,16 +425,7 @@ export const ConfigSearchView: React.FC<ConfigSearchViewProps> = ({
                         />
                       </td>
                       <td className="p-3 font-mono font-bold text-violet-700 whitespace-nowrap">
-                        <div className="flex items-center gap-1">
-                          <span>#{item.code}</span>
-                          <button
-                            onClick={(e) => handleCopy(e, item.code, `code-${item.configId}`)}
-                            className="text-slate-300 hover:text-violet-600"
-                            title="کپی شناسه"
-                          >
-                            {copiedKey === `code-${item.configId}` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                          </button>
-                        </div>
+                        <span>#{item.code}</span>
                       </td>
                       <td className="p-3 max-w-md">
                         <div className="font-bold text-slate-800 flex items-center gap-1.5">

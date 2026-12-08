@@ -31,6 +31,8 @@ import {
   Unlock,
 } from 'lucide-react';
 
+import { AuditHistoryPanel } from './AuditHistoryPanel';
+
 interface ReportDetailViewProps {
   report: ReportDetail | null;
   currentUser: User | null;
@@ -644,17 +646,6 @@ export const ReportDetailView: React.FC<ReportDetailViewProps> = ({
           <div className="flex items-center gap-2 mb-2">
             <div className="flex items-center gap-1.5 font-mono text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200">
               <span>{report.reportCode}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(report.reportCode);
-                  showToast('کد گزارش در کلیپ‌بورد کپی شد.', 'info');
-                }}
-                title="کپی کد گزارش"
-                className="text-slate-400 hover:text-blue-600 p-0.5 cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-              </button>
             </div>
 
             {report.status === 3 ? (
@@ -1499,6 +1490,9 @@ export const ReportDetailView: React.FC<ReportDetailViewProps> = ({
             </div>
           )}
         </div>
+
+        {/* تاریخچه تغییرات و لاگ ممیزی */}
+        <AuditHistoryPanel entityName="Report" entityId={report.reportId} />
       </div>
     </div>
   );

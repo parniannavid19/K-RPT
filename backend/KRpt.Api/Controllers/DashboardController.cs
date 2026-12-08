@@ -45,6 +45,62 @@ public class DashboardController : ControllerBase
         var configsInactive = configsTotal - configsActive;
         var configNodesCount = await _context.ConfigTreeNodes.CountAsync();
 
+        // آمار ارتباطات بین‌ماژولی
+        var reportPermLinks = await _context.ReportPermissions.CountAsync();
+        var reportConfigLinks = await _context.ReportConfigs.CountAsync();
+
+        // تحلیل توزیع ماژول‌های برتر کانفیگ
+        var topConfigModules = await _context.ConfigModules
+            .AsNoTracking()
+            .Include(cm => cm.Node)
+            .Include(cm => cm.Config)
+            .Where(cm => cm.Node != null && cm.Config != null)
+            .GroupBy(cm => cm.Node!.Title)
+            .Select(g => new
+            {
+                moduleName = g.Key,
+                total = g.Count(),
+                verified = g.Count(x => x.Config!.Status == ReportStatus.Verified)
+            })
+            .OrderByDescending(x => x.total)
+            .Take(6)
+            .ToListAsync();
+
+        // تحلیل توزیع ماژول‌های برتر گزارش‌ها (بر اساس والد شاخه)
+        var topReportModules = await _context.Reports
+            .AsNoTracking()
+            .Include(r => r.Node)
+                .ThenInclude(n => n!.ParentNode)
+            .Where(r => r.Node != null)
+            .GroupBy(r => r.Node!.ParentNode != null ? r.Node!.ParentNode.Title : r.Node!.Title)
+            .Select(g => new
+            {
+                moduleName = g.Key,
+                total = g.Count(),
+                verified = g.Count(x => x.Status == ReportStatus.Verified)
+            })
+            .OrderByDescending(x => x.total)
+            .Take(6)
+            .ToListAsync();
+
+        // آخرین فعالیت‌های ثبت‌شده در Audit Trail
+        var recentActivity = await _context.AuditLogs
+            .AsNoTracking()
+            .Include(l => l.User)
+            .OrderByDescending(l => l.CreatedAt)
+            .Take(8)
+            .Select(l => new
+            {
+                logId = l.LogId,
+                entityName = l.EntityName,
+                entityId = l.EntityId,
+                actionType = l.ActionType,
+                userFullName = l.User != null ? l.User.FullName : "سیستم",
+                changeDetails = l.ChangeDetails,
+                createdAt = l.CreatedAt
+            })
+            .ToListAsync();
+
         // خلاصه کل هر ۳ سامانه
         var totalEntities = reportsTotal + permissionsTotal + configsTotal;
         var totalVerified = reportsVerified + permissionsVerified + configsVerified;
@@ -93,7 +149,15 @@ public class DashboardController : ControllerBase
                 totalUnderReview,
                 totalPending,
                 totalLocked,
-                verificationRate
+                verificationRate,
+                reportPermissionLinks = reportPermLinks,
+                reportConfigLinks = reportConfigLinks
+            },
+            analytics = new
+            {
+                topReportModules,
+                topConfigModules,
+                recentActivity
             }
         });
     }

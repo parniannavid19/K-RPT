@@ -289,6 +289,13 @@ export interface DashboardStats {
     totalPending: number;
     totalLocked: number;
     verificationRate: number;
+    reportPermissionLinks?: number;
+    reportConfigLinks?: number;
+  };
+  analytics?: {
+    topReportModules: { moduleName: string; total: number; verified: number }[];
+    topConfigModules: { moduleName: string; total: number; verified: number }[];
+    recentActivity: AuditLogItem[];
   };
 }
 
@@ -490,5 +497,97 @@ export interface ImportConfigRowDto {
   effectLocation?: string;
   isActive?: boolean;
   moduleName?: string;
+}
+
+// ==========================================
+// ماتریس ارتباط بین‌ماژولی، لاگ ممیزی و جستجوی سراسری
+// ==========================================
+
+export interface AuditLogItem {
+  logId: number;
+  entityName: 'Report' | 'Permission' | 'Config' | string;
+  entityId: number;
+  actionType: string;
+  userId?: number;
+  userFullName: string;
+  username?: string;
+  changeDetails?: string;
+  createdAt: string;
+}
+
+export interface LinkedPermissionItem {
+  permissionId: number;
+  persianName: string;
+  englishName?: string;
+  resourceNumber: string;
+  nodeTitle?: string;
+  status: ReportStatus;
+  note?: string;
+  createdAt: string;
+}
+
+export interface LinkedConfigItem {
+  configId: number;
+  code: string;
+  nameFa: string;
+  nameEn?: string;
+  variableType: string;
+  defaultValue?: string;
+  isActive: boolean;
+  status: ReportStatus;
+  note?: string;
+  createdAt: string;
+}
+
+export interface ReportLinksResponse {
+  permissions: LinkedPermissionItem[];
+  configs: LinkedConfigItem[];
+}
+
+export interface ConfigLinksResponse {
+  permissions: LinkedPermissionItem[];
+  reports: ImpactedReportItem[];
+}
+
+export interface ImpactedConfigItem {
+  configId: number;
+  code: string;
+  nameFa: string;
+  nameEn?: string;
+  variableType: string;
+  isActive: boolean;
+  status: ReportStatus;
+  note?: string;
+  createdAt: string;
+}
+
+export interface ImpactedReportItem {
+  reportId: number;
+  reportCode: string;
+  title: string;
+  status: ReportStatus;
+  note?: string;
+  createdAt: string;
+}
+
+export interface GlobalSearchItem {
+  id: number;
+  code: string;
+  title: string;
+  subtitle?: string;
+  variableType?: string;
+  isActive?: boolean;
+  status: ReportStatus;
+}
+
+export interface GlobalSearchResponse {
+  reports: GlobalSearchItem[];
+  permissions: GlobalSearchItem[];
+  configs: GlobalSearchItem[];
+  totals: {
+    reports: number;
+    permissions: number;
+    configs: number;
+  };
 }
 

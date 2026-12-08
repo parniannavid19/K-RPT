@@ -1,6 +1,8 @@
 import axios from 'axios';
 import type {
+  AuditLogItem,
   ConfigDetail,
+  ConfigLinksResponse,
   ConfigSummary,
   ConfigTreeResponse,
   CreateConfigItemDto,
@@ -10,6 +12,9 @@ import type {
   DashboardStats,
   DiffResponse,
   FieldBankItem,
+  GlobalSearchResponse,
+  ImpactedConfigItem,
+  ImpactedReportItem,
   ImportConfigRowDto,
   MultiReportDiffResponse,
   ParameterBankItem,
@@ -214,6 +219,48 @@ export const searchApi = {
     status?: number;
   }): Promise<SearchResultItem[]> => {
     const res = await api.post<SearchResultItem[]>('/search', params);
+    return res.data;
+  },
+  globalSearch: async (q: string, limit = 8): Promise<GlobalSearchResponse> => {
+    const res = await api.get<GlobalSearchResponse>('/search/global', { params: { q, limit } });
+    return res.data;
+  },
+};
+
+export const linksApi = {
+  getConfigLinks: async (configId: number): Promise<ConfigLinksResponse> => {
+    const res = await api.get<ConfigLinksResponse>(`/links/config/${configId}`);
+    return res.data;
+  },
+  linkPermissionToConfig: async (configId: number, targetId: number, note?: string): Promise<void> => {
+    await api.post(`/links/config/${configId}/permissions`, { targetId, note });
+  },
+  unlinkPermissionFromConfig: async (configId: number, permissionId: number): Promise<void> => {
+    await api.delete(`/links/config/${configId}/permissions/${permissionId}`);
+  },
+  linkReportToConfig: async (configId: number, targetId: number, note?: string): Promise<void> => {
+    await api.post(`/links/config/${configId}/reports`, { targetId, note });
+  },
+  unlinkReportFromConfig: async (configId: number, reportId: number): Promise<void> => {
+    await api.delete(`/links/config/${configId}/reports/${reportId}`);
+  },
+  getPermissionImpact: async (permissionId: number): Promise<{
+    permissionId: number;
+    impactedConfigs: ImpactedConfigItem[];
+    impactedReports: ImpactedReportItem[];
+  }> => {
+    const res = await api.get(`/links/permission/${permissionId}/impact`);
+    return res.data;
+  },
+};
+
+export const auditApi = {
+  getEntityHistory: async (entityName: 'Report' | 'Permission' | 'Config', entityId: number, limit = 50): Promise<AuditLogItem[]> => {
+    const res = await api.get<AuditLogItem[]>(`/audit/entity/${entityName}/${entityId}`, { params: { limit } });
+    return res.data;
+  },
+  getRecent: async (entityName?: string, limit = 50): Promise<AuditLogItem[]> => {
+    const res = await api.get<AuditLogItem[]>('/audit/recent', { params: { entityName, limit } });
     return res.data;
   },
 };

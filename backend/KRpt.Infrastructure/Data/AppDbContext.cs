@@ -28,6 +28,9 @@ public class AppDbContext : DbContext
     public DbSet<ConfigModule> ConfigModules => Set<ConfigModule>();
     public DbSet<ConfigRelation> ConfigRelations => Set<ConfigRelation>();
     public DbSet<ConfigImage> ConfigImages => Set<ConfigImage>();
+    public DbSet<ReportPermission> ReportPermissions => Set<ReportPermission>();
+    public DbSet<ReportConfig> ReportConfigs => Set<ReportConfig>();
+    public DbSet<ConfigPermission> ConfigPermissions => Set<ConfigPermission>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -150,6 +153,54 @@ public class AppDbContext : DbContext
             .HasOne(ci => ci.Config)
             .WithMany(c => c.Images)
             .HasForeignKey(ci => ci.ConfigId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Cross-Domain: ReportPermissions
+        modelBuilder.Entity<ReportPermission>()
+            .HasKey(rp => new { rp.ReportId, rp.PermissionId });
+
+        modelBuilder.Entity<ReportPermission>()
+            .HasOne(rp => rp.Report)
+            .WithMany()
+            .HasForeignKey(rp => rp.ReportId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ReportPermission>()
+            .HasOne(rp => rp.Permission)
+            .WithMany()
+            .HasForeignKey(rp => rp.PermissionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Cross-Domain: ReportConfigs
+        modelBuilder.Entity<ReportConfig>()
+            .HasKey(rc => new { rc.ReportId, rc.ConfigId });
+
+        modelBuilder.Entity<ReportConfig>()
+            .HasOne(rc => rc.Report)
+            .WithMany()
+            .HasForeignKey(rc => rc.ReportId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ReportConfig>()
+            .HasOne(rc => rc.Config)
+            .WithMany()
+            .HasForeignKey(rc => rc.ConfigId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Cross-Domain: ConfigPermissions
+        modelBuilder.Entity<ConfigPermission>()
+            .HasKey(cp => new { cp.ConfigId, cp.PermissionId });
+
+        modelBuilder.Entity<ConfigPermission>()
+            .HasOne(cp => cp.Config)
+            .WithMany()
+            .HasForeignKey(cp => cp.ConfigId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ConfigPermission>()
+            .HasOne(cp => cp.Permission)
+            .WithMany()
+            .HasForeignKey(cp => cp.PermissionId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

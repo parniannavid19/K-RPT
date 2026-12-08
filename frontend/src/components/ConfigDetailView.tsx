@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { ConfigDetail, ConfigSummary, ConfigTreeNode, User } from '../types';
 import { configsApi } from '../api/client';
 import { useToast } from './Toast';
+import { EntityLinksPanel } from './EntityLinksPanel';
+import { AuditHistoryPanel } from './AuditHistoryPanel';
 import {
   Check,
   CheckCircle2,
@@ -38,6 +40,8 @@ interface ConfigDetailViewProps {
   onCancelCreate: () => void;
   onDeleted: () => void;
   onSelectConfig: (id: number) => void;
+  onJumpToReport?: (reportId: number) => void;
+  onJumpToPermission?: (permissionId: number) => void;
 }
 
 const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
@@ -76,6 +80,8 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
   onCancelCreate,
   onDeleted,
   onSelectConfig,
+  onJumpToReport,
+  onJumpToPermission,
 }) => {
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -475,16 +481,6 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-1 rounded-xl bg-violet-100 text-violet-800 text-xs font-mono font-black flex items-center gap-1.5">
                   <span>#{code || 'جدید'}</span>
-                  {!isEditing && code && (
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(code, 'code', 'شناسه کانفیگ')}
-                      className="hover:text-violet-950"
-                      title="کپی شناسه کانفیگ"
-                    >
-                      {copiedField === 'code' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    </button>
-                  )}
                 </span>
 
                 <span
@@ -1107,6 +1103,20 @@ export const ConfigDetailView: React.FC<ConfigDetailViewProps> = ({
             </div>
           )}
         </div>
+
+        {/* تحلیل اثرگذاری و تاریخچه تغییرات (در حالت مشاهده/ویرایش کانفیگ موجود) */}
+        {!isCreatingNew && config && (
+          <>
+            <EntityLinksPanel
+              mode="config"
+              entityId={config.configId}
+              currentUser={currentUser}
+              onJumpToReport={onJumpToReport}
+              onJumpToPermission={onJumpToPermission}
+            />
+            <AuditHistoryPanel entityName="Config" entityId={config.configId} />
+          </>
+        )}
       </form>
 
       {/* مودال پیش‌نمایش بزرگ تصویر */}
